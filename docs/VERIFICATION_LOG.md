@@ -62,3 +62,12 @@
   - `.venv\Scripts\python.exe -m pytest backend\tests -q`
 - 结果：作品库/快照服务测试 **6 passed**；作品库 API/导出/媒体测试 **6 passed**；完整后端测试 **60 passed**（1 条 Starlette TestClient 弃用警告）。两次 Mock 抓取正确产生新增、保留、上升、下降、移出；同一视频 ID 不重复建库；软删除后再次抓取仍保持回收站；哈希相同文件复用路径；共享文件只有在最后一个引用删除后才清理；CSV/JSON 导出遵循当前筛选；媒体 Range 请求返回 206。
 - 备注：M3 全部 24 项已勾选；本阶段不访问真实目标站，仅使用本地临时数据和 Mock 抓取结果。
+
+### 2026-12-24 · M4-01～M4-18 任务队列、日志、异常与定时调度
+- 改动：调度器支持可注入当前时间；任务管理器增加 shutdown、排队取消日志、入库阶段进度和风控重试人工确认；补充队列串行、取消、错误码、日志脱敏、定时到期/占用/禁用/未来任务及 API 测试。
+- 验证命令：
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_jobs.py -q`
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_jobs_api.py -q`
+  - `.venv\Scripts\python.exe -m pytest backend\tests -q`
+- 结果：任务管理器/调度器测试 **8 passed**；任务与定时 API 测试 **2 passed**；完整后端测试 **70 passed**（1 条 Starlette TestClient 弃用警告）。3 个任务按提交顺序串行完成；登录失效、风控、待适配筛选、页面改版和普通错误均保留明确错误码；运行中任务可取消，排队任务可直接取消；风控任务未确认时拒绝重试；到期定时任务只入队一次，条件占用时推迟 5 分钟，禁用和未来任务不执行。
+- 备注：M4 全部 18 项已勾选；测试使用 Mock 抓取器，不访问真实目标站。

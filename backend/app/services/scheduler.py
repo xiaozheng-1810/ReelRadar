@@ -36,8 +36,8 @@ class SchedulerService:
                 # Scheduler errors must not terminate the web process.
                 continue
 
-    def due_tasks(self, db) -> list[ScheduledTask]:
-        now = utcnow()
+    def due_tasks(self, db, now=None) -> list[ScheduledTask]:
+        now = now or utcnow()
         tasks = list(db.scalars(select(ScheduledTask).where(ScheduledTask.enabled.is_(True))).all())
         return [task for task in tasks if task.next_run_at is None or task.next_run_at <= now]
 
@@ -49,7 +49,8 @@ class SchedulerService:
             .limit(1)
         )
 
-    def enqueue_task(self, db, task: ScheduledTask, *, trigger: str = "schedule", user_id: int | None = None) -> CrawlJob | None:
+    def enqueue_task(self, db, task: ScheduledTask, *, trigger: str = "schedule", user_id: int | None = None, now=None) -> CrawlJob | None:
+        now = now or utcnow()
         condition = db.get(Condition, task.condition_id)
         if not condition or condition.deleted_at is not None:
             task.enabled = False
@@ -57,7 +58,7 @@ class SchedulerService:
             return None
         active = self.active_job_for_condition(db, task.condition_id)
         if active:
-            task.next_run_at = utcnow() + timedelta(minutes=5)
+            task.next_run_at = now + timedelta(minutes=5)
             db.commit()
             return active
         job = CrawlJob(
@@ -69,11 +70,10 @@ class SchedulerService:
             stage="等待执行",
             message="定时任务已入队",
             total_items=10,
-            created_at=utcnow(),
+            created_at=now,
         )
         db.add(job)
         db.flush()
-        now = utcnow()
         task.last_run_at = now
         task.last_job_id = job.id
         task.next_run_at = now + timedelta(minutes=max(15, int(task.interval_minutes or 120)))
@@ -81,11 +81,11 @@ class SchedulerService:
         crawl_manager.submit(job.id)
         return job
 
-    def tick(self) -> None:
+    def tick(self, now=None) -> None:
         db = SessionLocal()
         try:
-            for task in self.due_tasks(db):
-                self.enqueue_task(db, task, trigger="schedule")
+            for task in self.due_tasks(db, now=now):
+                self.enqueue_task(db, task, trigger="schedule", now=now)
         finally:
             db.close()
 

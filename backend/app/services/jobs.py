@@ -43,6 +43,7 @@ class CrawlManager:
                 job.stage = "已取消"
                 job.message = "任务在排队阶段已取消"
                 job.finished_at = utcnow()
+                self._add_log(db, job, "warning", "任务在排队阶段被用户取消")
             db.commit()
             return True
         finally:
@@ -59,6 +60,9 @@ class CrawlManager:
     @property
     def max_workers(self) -> int:
         return int(self._executor._max_workers)
+
+    def shutdown(self) -> None:
+        self._executor.shutdown(wait=True)
 
     def recover_stuck_jobs(self) -> int:
         db = SessionLocal()
@@ -131,6 +135,12 @@ class CrawlManager:
             result = crawler.crawl(condition.filters or {}, cancel_event=cancel_event, progress_callback=progress_callback)
             if cancel_event.is_set():
                 raise CrawlCancelled()
+            job.progress = 97
+            job.stage = "写入本地作品库"
+            job.message = "正在生成榜单快照并更新本地作品库"
+            db.commit()
+            self._add_log(db, job, "info", "开始写入本地作品库和榜单快照")
+            db.commit()
             snapshot = persist_crawl_result(db, condition.id, job, result)
             snapshot.filters_snapshot = result.get("filters_applied") or {}
             summary = snapshot.summary or {}

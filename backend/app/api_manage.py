@@ -167,10 +167,12 @@ def cancel_job(job_id: int, user: User = Depends(get_current_user), db: Session 
 
 
 @router.post("/jobs/{job_id}/retry")
-def retry_job(job_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+def retry_job(job_id: int, confirm_risk: bool = Query(default=False), user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     old = db.get(CrawlJob, job_id)
     if not old or not old.condition_id:
         raise HTTPException(status_code=404, detail="任务或对应条件不存在")
+    if old.risk_detected and not confirm_risk:
+        raise HTTPException(status_code=409, detail="该任务曾触发风控，请人工确认账号状态后再重试")
     condition = _active_condition(db, old.condition_id)
     _ensure_no_active_job(db, condition.id)
     job = CrawlJob(condition_id=condition.id, created_by_id=user.id, trigger="manual", status="queued", progress=0, stage="等待执行", message="重试任务已入队", total_items=10)
