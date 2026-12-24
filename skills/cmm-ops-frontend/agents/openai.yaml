@@ -1,0 +1,5 @@
+interface:
+  display_name: "运营前端"
+  short_description: "开发面向电商运营的 Vue 页面、可视化组件和清晰状态反馈"
+  brand_color: "#F26B3A"
+  default_prompt: "使用 $cmm-ops-frontend 完成一个中文运营页面并检查加载、空、错误和响应式状态。"

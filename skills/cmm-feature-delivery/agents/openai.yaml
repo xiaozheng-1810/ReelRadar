@@ -1,0 +1,5 @@
+interface:
+  display_name: "项目功能交付"
+  short_description: "按开发宪法和任务清单完成端到端开发、回归验证与进度更新"
+  brand_color: "#F26B3A"
+  default_prompt: "使用 $cmm-feature-delivery 按任务清单完成下一项开发任务并给出验证证据。"

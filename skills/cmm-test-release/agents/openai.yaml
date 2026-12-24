@@ -1,0 +1,5 @@
+interface:
+  display_name: "测试与发布"
+  short_description: "执行自动化测试、受控真实验收、前端构建和 Windows 打包发布"
+  brand_color: "#6B5BD2"
+  default_prompt: "使用 $cmm-test-release 执行发布前测试并形成可核验的验收报告。"

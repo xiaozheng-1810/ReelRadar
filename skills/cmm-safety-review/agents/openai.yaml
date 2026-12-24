@@ -1,0 +1,5 @@
+interface:
+  display_name: "安全与风控审查"
+  short_description: "审查凭据、登录会话、风控停止、权限边界、文件删除和打包安全"
+  brand_color: "#B54747"
+  default_prompt: "使用 $cmm-safety-review 审查本次改动是否存在凭据、风控、权限或文件安全问题。"

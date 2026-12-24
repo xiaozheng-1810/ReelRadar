@@ -1,0 +1,5 @@
+interface:
+  display_name: "爬虫维护"
+  short_description: "维护蝉妈妈页面的筛选交互、登录会话、媒体捕获与风控停止"
+  brand_color: "#E85D2A"
+  default_prompt: "使用 $cmm-crawler-maintenance 检查并改进抓取器，同时验证风控和下载链路。"

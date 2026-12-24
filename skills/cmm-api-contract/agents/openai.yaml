@@ -1,0 +1,5 @@
+interface:
+  display_name: "API契约"
+  short_description: "维护 FastAPI 路由、认证、序列化格式和前端接口契约"
+  brand_color: "#3B6FB6"
+  default_prompt: "使用 $cmm-api-contract 新增或修改接口并同步前后端与测试。"

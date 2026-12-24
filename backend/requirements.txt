@@ -1,0 +1,9 @@
+fastapi>=0.116
+uvicorn[standard]>=0.35
+sqlalchemy>=2.0.41
+pydantic>=2.11
+python-dotenv>=1.1
+playwright>=1.54
+pytest>=8.4
+httpx>=0.28
+pyinstaller>=6.14

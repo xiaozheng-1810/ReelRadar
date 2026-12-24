@@ -1,0 +1,5 @@
+interface:
+  display_name: "数据完整性"
+  short_description: "维护条件指纹、快照差异、视频判重、回收站和文件一致性规则"
+  brand_color: "#2F855A"
+  default_prompt: "使用 $cmm-data-integrity 修改数据模型并补充完整性与回归测试。"
