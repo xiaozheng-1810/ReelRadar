@@ -19,6 +19,7 @@ from .services.jobs import crawl_manager
 from .services.library import snapshot_to_dict
 from .services.runtime import (
     audit,
+    credentials_configured,
     get_runtime_options,
     get_target_session_status,
     update_runtime_options,
@@ -134,7 +135,7 @@ def get_settings(user: User = Depends(get_current_user), db: Session = Depends(g
         "target_url": settings.target_url,
         "chrome_path": settings.chrome_path or "",
         "scheduler_min_interval_minutes": settings.scheduler_min_interval_minutes,
-        "credentials_configured": bool((os.getenv("CMM_TARGET_PHONE") or os.getenv("CMM_USER")) and (os.getenv("CMM_TARGET_PASSWORD") or os.getenv("CMM_PASS"))),
+        "credentials_configured": credentials_configured(),
         "target_session": get_target_session_status(db),
         "risk_policy": [
             "单任务串行，所有筛选与切换动作按随机间隔执行",

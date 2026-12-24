@@ -21,6 +21,12 @@ DEFAULT_RUNTIME_OPTIONS = {
 }
 
 
+def credentials_configured() -> bool:
+    phone = (os.getenv("CMM_TARGET_PHONE") or os.getenv("CMM_USER") or "").strip()
+    password = os.getenv("CMM_TARGET_PASSWORD") or os.getenv("CMM_PASS") or ""
+    return bool(phone and password)
+
+
 def get_setting(db: Session, key: str, default: Any = None) -> Any:
     row = db.get(AppSetting, key)
     if not row or row.value is None:
@@ -67,6 +73,7 @@ def get_target_session_status(db: Session) -> dict[str, Any]:
         "status": stored.get("status") or default_status,
         "message": stored.get("message") or ("目标站点会话已就绪" if has_state else "尚未登录目标站点"),
         "has_state": has_state,
+        "credentials_configured": credentials_configured(),
         "updated_at": stored.get("updated_at"),
     }
 
@@ -75,7 +82,7 @@ def set_target_session_status(db: Session, status: str, message: str) -> dict[st
     value = {"status": status, "message": message, "updated_at": iso_utc(utcnow())}
     set_setting(db, "target_session_status", value)
     db.commit()
-    return {**value, "has_state": settings.target_state_path.exists()}
+    return {**value, "has_state": settings.target_state_path.exists(), "credentials_configured": credentials_configured()}
 
 
 def audit(db: Session, user: User | None, action: str, entity_type: str = "", entity_id: Any = "", detail: dict[str, Any] | None = None) -> None:

@@ -156,39 +156,42 @@ def normalize_filters(raw: dict[str, Any] | None) -> dict[str, Any]:
     list_keys = ["hot_tags", "account_types"]
     for key in list_keys:
         value = raw.get(key)
-        if isinstance(value, str):
+        if isinstance(value, (str, int, float, bool)):
             value = [value]
-        if value:
+        if isinstance(value, (list, tuple, set)):
             cleaned = sorted({clean_text(item) for item in value if clean_text(item)})
             if cleaned:
                 result[key] = cleaned
 
     sort = raw.get("sort")
-    if isinstance(sort, str) and sort.strip():
-        result["sort"] = {"field": sort.strip(), "sub": ""}
+    if isinstance(sort, str) and clean_text(sort):
+        result["sort"] = {"field": clean_text(sort)}
     elif isinstance(sort, dict) and clean_text(sort.get("field", "")):
-        item = {"field": clean_text(sort["field"]), "sub": clean_text(sort.get("sub", ""))}
-        if item["sub"]:
-            item["sub"] = item["sub"]
-        else:
-            item.pop("sub")
+        item = {"field": clean_text(sort["field"])}
+        sub = clean_text(sort.get("sub", ""))
+        if sub:
+            item["sub"] = sub
         result["sort"] = item
 
     popovers = raw.get("popover_filters")
     if isinstance(popovers, dict):
-        popovers = [{"label": label, "values": value if isinstance(value, list) else [value]} for label, value in popovers.items()]
-    if popovers:
+        popovers = [{"label": label, "values": value} for label, value in popovers.items()]
+    if isinstance(popovers, (list, tuple)):
         cleaned_popovers: list[dict[str, Any]] = []
         for item in popovers:
             if not isinstance(item, dict):
                 continue
             label = clean_text(item.get("label", ""))
             values = item.get("values", item.get("value", []))
-            if isinstance(values, str):
+            if values is None:
+                continue
+            if isinstance(values, (str, int, float, bool)):
                 values = [values]
-            values = sorted({clean_text(value) for value in (values or []) if clean_text(value)})
-            if label and values:
-                cleaned_popovers.append({"label": label, "values": values})
+            if not isinstance(values, (list, tuple, set)):
+                continue
+            cleaned_values = sorted({clean_text(value) for value in values if clean_text(value)})
+            if label and cleaned_values:
+                cleaned_popovers.append({"label": label, "values": cleaned_values})
         if cleaned_popovers:
             cleaned_popovers.sort(key=lambda item: item["label"])
             result["popover_filters"] = cleaned_popovers
@@ -196,9 +199,13 @@ def normalize_filters(raw: dict[str, Any] | None) -> dict[str, Any]:
     # Preserve explicitly supplied unknown keys only for display/fingerprint, but mark them
     # so the crawler can reject them rather than silently ignoring a user's condition.
     known = set(text_keys + list_keys + ["sort", "popover_filters"])
-    extras = {}
+    extras: dict[str, Any] = {}
+    if isinstance(raw.get("extra_filters"), dict):
+        extras.update(raw["extra_filters"])
     for key, value in raw.items():
-        if key not in known and value not in (None, "", [], {}):
+        if key == "extra_filters" or key in known:
+            continue
+        if value not in (None, "", [], {}):
             extras[str(key)] = value
     if extras:
         result["extra_filters"] = extras

@@ -13,6 +13,8 @@ if str(BACKEND_DIR) not in sys.path:
 
 import uvicorn  # noqa: E402
 
+from app.config import settings  # noqa: E402
+
 
 def open_browser_later(url: str) -> None:
     if os.getenv("CMM_NO_BROWSER", "").lower() in {"1", "true", "yes"}:
@@ -27,8 +29,8 @@ def open_browser_later(url: str) -> None:
 
 
 def main() -> None:
-    host = os.getenv("CMM_HOST", "127.0.0.1")
-    port = int(os.getenv("CMM_PORT", "8765"))
+    host = settings.host
+    port = settings.port
     url = f"http://{host}:{port}/"
     open_browser_later(url)
     uvicorn.run("app.main:app", host=host, port=port, log_level=os.getenv("CMM_LOG_LEVEL", "info"), access_log=False)

@@ -14,8 +14,8 @@ class RegisterIn(BaseModel):
     @classmethod
     def clean_username(cls, value: str) -> str:
         value = value.strip().lower()
-        if not all(ch.isalnum() or ch in {"_", "-", "."} for ch in value):
-            raise ValueError("账号仅支持字母、数字、下划线、短横线和点")
+        if not all(("a" <= ch <= "z") or ("0" <= ch <= "9") or ch in {"_", "-", "."} for ch in value):
+            raise ValueError("账号仅支持英文字母、数字、下划线、短横线和点")
         return value
 
 
@@ -47,7 +47,7 @@ class SettingsIn(BaseModel):
     max_delay_seconds: float = Field(ge=5, le=120)
     download_video: bool = True
     download_cover: bool = True
-    default_top_n: int = Field(default=10, ge=1, le=10)
+    top_n: int = Field(default=10, ge=1, le=10)
 
     @field_validator("max_delay_seconds")
     @classmethod

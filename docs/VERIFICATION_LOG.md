@@ -31,3 +31,13 @@
 - 验证命令：人工核对 `TASK_CHECKLIST.md`、`docs/TASK_BOARD_RULES.md`、`docs/VERIFICATION_LOG.md` 的流程一致性。
 - 结果：规则一致；M0-09/M0-10 与本次 M0-04～M0-08 均按“实现 + 证据后勾选”执行。
 - 备注：后续每个任务在验证日志追加记录后再更新任务清单。
+
+### 2026-12-24 · M1-01～M1-24 后端基础、认证、条件管理与结构接口
+- 改动：完善配置中心与数据路径校验；增强 SQLite 初始化与有效条件指纹唯一索引；修复筛选规范化幂等、设置接口 `top_n` 契约、目标站凭据配置状态；补充认证审计与软删除/恢复/回收站审计回归；新增认证、条件与基础接口测试。
+- 验证命令：
+  - `.venv\Scripts\python.exe -m compileall -q backend`
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_auth.py backend\tests\test_conditions.py -q`
+  - `.venv\Scripts\python.exe -m pytest backend\tests -q`
+  - `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1` 后请求 `/api/health` 与 `/api/openapi.json`
+- 结果：编译退出码 0；M1 退出条件测试 **16 passed**；完整后端测试 **27 passed**（仅 1 条 Starlette TestClient 弃用警告）；服务启动成功，健康检查 200，OpenAPI 暴露 31 个路径；凭据扫描 0 命中。
+- 备注：M1 所有 24 项已勾选；真实目标站登录/结构探测将在 M2 使用受控浏览器验收，本阶段使用 Mock 探测结果验证接口与落库契约。

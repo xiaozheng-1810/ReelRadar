@@ -102,11 +102,27 @@ def test_purge_is_only_allowed_from_recycle_bin(registered_client, db_session):
     assert blocked.status_code == 409
     assert "回收站" in blocked.json()["detail"]
 
-    video = db_session.scalar(select(Video).where(Video.id == video_id))
-    video.deleted_at = utcnow()
-    db_session.commit()
+    soft_deleted = registered_client.post(
+        f"/api/videos/bulk-delete?reason=预检回收站", json={"ids": [video_id]}
+    )
+    assert soft_deleted.status_code == 200
+    assert soft_deleted.json()["changed"] == 1
+    db_session.expire_all()
+    assert db_session.get(Video, video_id).deleted_at is not None
 
+    restored = registered_client.post("/api/videos/restore", json={"ids": [video_id]})
+    assert restored.status_code == 200
+    assert restored.json()["changed"] == 1
+    db_session.expire_all()
+    assert db_session.get(Video, video_id).deleted_at is None
+
+    assert registered_client.post(
+        f"/api/videos/bulk-delete?reason=再次移入回收站", json={"ids": [video_id]}
+    ).status_code == 200
     purged = registered_client.post("/api/videos/purge", json={"ids": [video_id]})
     assert purged.status_code == 200
     db_session.expire_all()
     assert db_session.scalar(select(Video).where(Video.id == video_id)) is None
+
+    audit_actions = {item["action"] for item in registered_client.get("/api/audit-logs").json()["items"]}
+    assert {"bulk_soft_delete_video", "restore_video", "purge_video"} <= audit_actions

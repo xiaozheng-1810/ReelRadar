@@ -10,6 +10,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .config import settings
@@ -61,7 +62,13 @@ def create_condition(payload: ConditionIn, user: User = Depends(get_current_user
     db.add(condition)
     db.flush()
     audit(db, user, "create_condition", "condition", condition.id, {"name": condition.name, "filters": normalized})
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        duplicate = db.scalar(select(Condition).where(Condition.fingerprint == fingerprint, Condition.deleted_at.is_(None)).limit(1))
+        detail = {"message": "相同筛选条件已存在，请直接使用已有条件", "existing_id": duplicate.id if duplicate else None}
+        raise HTTPException(status_code=409, detail=detail) from exc
     db.refresh(condition)
     return {"condition": condition_to_dict(db, condition), "message": "筛选条件已创建"}
 
@@ -91,7 +98,14 @@ def update_condition(condition_id: int, payload: ConditionIn, user: User = Depen
     condition.fingerprint = fingerprint
     condition.updated_at = utcnow()
     audit(db, user, "update_condition", "condition", condition.id, {"name": condition.name, "filters": normalized})
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        duplicate = db.scalar(select(Condition).where(Condition.fingerprint == fingerprint, Condition.deleted_at.is_(None), Condition.id != condition_id).limit(1))
+        detail = f"相同筛选条件已存在于「{duplicate.name}」" if duplicate else "相同筛选条件已存在"
+        raise HTTPException(status_code=409, detail=detail) from exc
+    db.refresh(condition)
     return {"condition": condition_to_dict(db, condition), "message": "筛选条件已更新"}
 
 

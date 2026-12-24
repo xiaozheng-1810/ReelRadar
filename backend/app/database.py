@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
@@ -37,6 +37,15 @@ def init_db() -> None:
     from . import models  # noqa: F401  ensures models are registered
 
     Base.metadata.create_all(bind=engine)
+    # create_all does not add indexes to pre-existing tables. Keep the partial
+    # unique active-condition index idempotent for existing local databases.
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_condition_active_fingerprint "
+                "ON conditions(fingerprint) WHERE deleted_at IS NULL"
+            )
+        )
 
 
 def get_db() -> Generator[Session, None, None]:

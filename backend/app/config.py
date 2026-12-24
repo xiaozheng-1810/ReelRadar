@@ -65,10 +65,29 @@ class Settings:
     default_min_delay: float
     default_max_delay: float
     scheduler_min_interval_minutes: int
+    host: str
+    port: int
 
     @property
     def database_url(self) -> str:
         return f"sqlite:///{self.database_path.as_posix()}"
+
+
+def validate_data_paths(config: Settings) -> None:
+    """Ensure every mutable runtime path stays inside the configured data directory."""
+    data_dir = config.data_dir.resolve()
+    runtime_paths = {
+        "database_path": config.database_path,
+        "media_dir": config.media_dir,
+        "incoming_dir": config.incoming_dir,
+        "target_state_path": config.target_state_path,
+    }
+    for label, path in runtime_paths.items():
+        resolved = path.resolve()
+        try:
+            resolved.relative_to(data_dir)
+        except ValueError as exc:
+            raise RuntimeError(f"运行时路径 {label} 不在数据目录内：{resolved}") from exc
 
 
 def load_settings() -> Settings:
@@ -79,9 +98,14 @@ def load_settings() -> Settings:
     media_dir = data_dir / "media"
     incoming_dir = media_dir / "_incoming"
     target_dir = data_dir / "target_session"
+    min_delay = max(5.0, float(os.getenv("CMM_MIN_DELAY_SECONDS", "5")))
+    max_delay = max(min_delay, float(os.getenv("CMM_MAX_DELAY_SECONDS", "12")))
+    port = int(os.getenv("CMM_PORT", "8765"))
+    if not 1 <= port <= 65535:
+        raise RuntimeError(f"CMM_PORT 必须在 1-65535 之间，当前值：{port}")
     for path in (data_dir, media_dir, incoming_dir, target_dir):
         path.mkdir(parents=True, exist_ok=True)
-    return Settings(
+    configured = Settings(
         project_root=_project_root(),
         data_dir=data_dir,
         media_dir=media_dir,
@@ -95,14 +119,18 @@ def load_settings() -> Settings:
         ),
         target_origin=os.getenv("CMM_TARGET_ORIGIN", "https://cy.chanmama.com"),
         chrome_path=_chrome_path(),
-        session_days=int(os.getenv("CMM_SESSION_DAYS", "14")),
+        session_days=max(1, int(os.getenv("CMM_SESSION_DAYS", "14"))),
         default_top_n=min(10, max(1, int(os.getenv("CMM_TOP_N", "10")))),
-        default_min_delay=float(os.getenv("CMM_MIN_DELAY_SECONDS", "5")),
-        default_max_delay=float(os.getenv("CMM_MAX_DELAY_SECONDS", "12")),
+        default_min_delay=min_delay,
+        default_max_delay=max_delay,
         scheduler_min_interval_minutes=max(
             15, int(os.getenv("CMM_SCHEDULER_MIN_INTERVAL_MINUTES", "15"))
         ),
+        host=os.getenv("CMM_HOST", "127.0.0.1"),
+        port=port,
     )
+    validate_data_paths(configured)
+    return configured
 
 
 settings = load_settings()
