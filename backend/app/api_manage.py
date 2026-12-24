@@ -212,6 +212,37 @@ def get_ranking(condition_id: int | None = Query(default=None), user: User = Dep
     }
 
 
+def _video_filter_conditions(db: Session, *, search: str, deleted: bool, condition_id: int | None) -> list:
+    conditions = [Video.deleted_at.is_not(None) if deleted else Video.deleted_at.is_(None)]
+    if search.strip():
+        pattern = f"%{search.strip()}%"
+        conditions.append(or_(Video.title.ilike(pattern), Video.author_name.ilike(pattern), Video.platform_video_id.ilike(pattern)))
+    if condition_id is not None:
+        latest = db.scalar(
+            select(CrawlSnapshot)
+            .where(CrawlSnapshot.condition_id == condition_id, CrawlSnapshot.status == "success")
+            .order_by(CrawlSnapshot.id.desc())
+            .limit(1)
+        )
+        if not latest:
+            conditions.append(Video.id == -1)
+        else:
+            ids = select(RankingItem.video_id).where(RankingItem.snapshot_id == latest.id, RankingItem.rank.is_not(None))
+            conditions.append(Video.id.in_(ids))
+    return conditions
+
+
+def _video_order(sort: str):
+    order_map = {
+        "last_seen": Video.last_seen_at.desc(),
+        "first_seen": Video.first_seen_at.desc(),
+        "run_score": Video.run_score.desc(),
+        "likes": Video.like_count.desc(),
+        "delivery_days": Video.delivery_days.desc(),
+    }
+    return order_map.get(sort, Video.last_seen_at.desc())
+
+
 @router.get("/videos")
 def list_videos(
     search: str = Query(default="", max_length=120),
@@ -223,24 +254,8 @@ def list_videos(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    conditions = [Video.deleted_at.is_not(None) if deleted else Video.deleted_at.is_(None)]
-    if search.strip():
-        pattern = f"%{search.strip()}%"
-        conditions.append(or_(Video.title.ilike(pattern), Video.author_name.ilike(pattern), Video.platform_video_id.ilike(pattern)))
-    if condition_id is not None:
-        latest = db.scalar(select(CrawlSnapshot).where(CrawlSnapshot.condition_id == condition_id, CrawlSnapshot.status == "success").order_by(CrawlSnapshot.id.desc()).limit(1))
-        if not latest:
-            return {"items": [], "total": 0, "page": page, "page_size": page_size, "pages": 0}
-        ids = select(RankingItem.video_id).where(RankingItem.snapshot_id == latest.id, RankingItem.rank.is_not(None))
-        conditions.append(Video.id.in_(ids))
-    order_map = {
-        "last_seen": Video.last_seen_at.desc(),
-        "first_seen": Video.first_seen_at.desc(),
-        "run_score": Video.run_score.desc(),
-        "likes": Video.like_count.desc(),
-        "delivery_days": Video.delivery_days.desc(),
-    }
-    order = order_map.get(sort, Video.last_seen_at.desc())
+    conditions = _video_filter_conditions(db, search=search, deleted=deleted, condition_id=condition_id)
+    order = _video_order(sort)
     count_query = select(func.count(Video.id)).where(*conditions)
     total = db.scalar(count_query) or 0
     rows = list(db.scalars(select(Video).where(*conditions).order_by(order, Video.id.desc()).offset((page - 1) * page_size).limit(page_size)).all())
@@ -257,9 +272,17 @@ def list_videos(
 
 
 @router.get("/videos/export")
-def export_videos(format: str = Query(default="csv"), deleted: bool = Query(default=False), user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Response:
-    condition = Video.deleted_at.is_not(None) if deleted else Video.deleted_at.is_(None)
-    videos = list(db.scalars(select(Video).where(condition).order_by(Video.last_seen_at.desc())).all())
+def export_videos(
+    format: str = Query(default="csv"),
+    deleted: bool = Query(default=False),
+    search: str = Query(default="", max_length=120),
+    condition_id: int | None = Query(default=None),
+    sort: str = Query(default="last_seen"),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    conditions = _video_filter_conditions(db, search=search, deleted=deleted, condition_id=condition_id)
+    videos = list(db.scalars(select(Video).where(*conditions).order_by(_video_order(sort), Video.id.desc())).all())
     if format.lower() == "json":
         import json
 

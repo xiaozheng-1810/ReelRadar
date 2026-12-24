@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from ..config import settings
 from ..models import CrawlJob, CrawlSnapshot, MetricHistory, RankingItem, Video, VideoFile
@@ -46,7 +46,15 @@ def _metrics_from_video(video: Video) -> dict[str, Any]:
 
 
 def _current_file(video: Video, kind: str) -> VideoFile | None:
-    candidates = [item for item in video.files if item.kind == kind]
+    session = object_session(video)
+    if session is not None:
+        candidates = list(
+            session.scalars(
+                select(VideoFile).where(VideoFile.video_id == video.id, VideoFile.kind == kind)
+            ).all()
+        )
+    else:
+        candidates = [item for item in video.files if item.kind == kind]
     current = [item for item in candidates if item.is_current]
     if current:
         return sorted(current, key=lambda item: item.id or 0, reverse=True)[0]
@@ -107,7 +115,15 @@ def video_to_dict(video: Video, *, rank_info: dict[str, Any] | None = None) -> d
 
 
 def archive_file(db: Session, video: Video, kind: str, temp_info: dict[str, Any], remote_url: str) -> VideoFile | None:
-    existing_current = [item for item in video.files if item.kind == kind and item.is_current]
+    existing_current = list(
+        db.scalars(
+            select(VideoFile).where(
+                VideoFile.video_id == video.id,
+                VideoFile.kind == kind,
+                VideoFile.is_current.is_(True),
+            )
+        ).all()
+    )
     if not temp_info or not temp_info.get("ok"):
         if existing_current:
             return existing_current[0]
@@ -149,7 +165,7 @@ def archive_file(db: Session, video: Video, kind: str, temp_info: dict[str, Any]
         else:
             duplicate = None
     if not duplicate:
-        video_dir = settings.media_dir / str(video_id)
+        video_dir = settings.media_dir / str(video.id)
         video_dir.mkdir(parents=True, exist_ok=True)
         target = video_dir / f"{kind}_{sha[:12]}{ext}"
         if target.exists():
@@ -182,6 +198,7 @@ def archive_file(db: Session, video: Video, kind: str, temp_info: dict[str, Any]
     )
     db.add(row)
     db.flush()
+    db.refresh(video)
     return row
 
 
@@ -244,7 +261,7 @@ def persist_crawl_result(db: Session, condition_id: int, job: CrawlJob, result: 
         captured_at=now,
         total_results=int(result.get("total_results") or 0),
         status="success",
-        filters_snapshot={},
+        filters_snapshot=result.get("filters_applied") or {},
         summary={},
     )
     db.add(snapshot)
@@ -294,11 +311,15 @@ def persist_crawl_result(db: Session, condition_id: int, job: CrawlJob, result: 
         )
 
     dropped_count = 0
+    dropped_suppressed = 0
     for previous_item in previous_items:
         if previous_item.rank is None or previous_item.video_id in current_ids:
             continue
         dropped_count += 1
         video = db.get(Video, previous_item.video_id)
+        was_suppressed = bool(video and video.deleted_at)
+        if was_suppressed:
+            dropped_suppressed += 1
         db.add(
             RankingItem(
                 snapshot_id=snapshot.id,
@@ -306,7 +327,7 @@ def persist_crawl_result(db: Session, condition_id: int, job: CrawlJob, result: 
                 rank=None,
                 previous_rank=previous_item.rank,
                 change_type="dropped",
-                suppressed=bool(video and video.deleted_at),
+                suppressed=was_suppressed,
                 metrics=previous_item.metrics or {},
             )
         )
@@ -318,7 +339,9 @@ def persist_crawl_result(db: Session, condition_id: int, job: CrawlJob, result: 
         "dropped_count": dropped_count,
         "moved_up": moved_up,
         "moved_down": moved_down,
-        "suppressed_deleted_count": suppressed_count,
+        "suppressed_deleted_count": suppressed_count + dropped_suppressed,
+        "suppressed_current_count": suppressed_count,
+        "suppressed_dropped_count": dropped_suppressed,
         "video_downloaded": video_ok,
         "video_failed": video_failed,
         "cover_downloaded": cover_ok,
@@ -370,7 +393,8 @@ def purge_video(db: Session, video: Video) -> None:
     if video.deleted_at is None:
         raise ValueError("只能彻底删除回收站中的作品")
     video_id = video.id
-    paths = [item.local_path for item in video.files if item.local_path]
+    file_rows = list(db.scalars(select(VideoFile).where(VideoFile.video_id == video_id)).all())
+    paths = [item.local_path for item in file_rows if item.local_path]
     db.delete(video)
     db.flush()
     for relative in paths:
@@ -383,9 +407,17 @@ def purge_video(db: Session, video: Video) -> None:
                 path.unlink()
             except Exception:
                 pass
-    video_dir = settings.media_dir / str(video_id)
-    try:
-        if video_dir.exists():
-            shutil.rmtree(video_dir, ignore_errors=True)
-    except Exception:
-        pass
+    # A duplicate-of file can live in this video's directory while another
+    # VideoFile row still references it. Only remove the directory when no
+    # remaining file record points underneath it.
+    dir_prefix = f"media/{video_id}/"
+    remaining_in_dir = db.scalar(
+        select(func.count(VideoFile.id)).where(VideoFile.local_path.like(dir_prefix + "%"))
+    )
+    if not remaining_in_dir:
+        video_dir = settings.media_dir / str(video.id)
+        try:
+            if video_dir.exists():
+                shutil.rmtree(video_dir, ignore_errors=True)
+        except Exception:
+            pass
