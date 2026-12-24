@@ -43,7 +43,7 @@ def _verify_target(page) -> bool:
         return False
 
 
-def run_interactive_login(*, timeout_seconds: int | None = None) -> dict[str, str]:
+def run_interactive_login(*, timeout_seconds: int | None = None, headless: bool = False) -> dict[str, str]:
     """Open a headed browser, optionally auto-fill env credentials, and wait for login.
 
     Password values are only held in process memory and typed into the official page.
@@ -56,7 +56,7 @@ def run_interactive_login(*, timeout_seconds: int | None = None) -> dict[str, st
         from playwright.sync_api import sync_playwright
 
         playwright = sync_playwright().start()
-        launch_kwargs = {"headless": False, "args": ["--no-first-run", "--no-default-browser-check", "--disable-blink-features=AutomationControlled"]}
+        launch_kwargs = {"headless": headless, "args": ["--no-first-run", "--no-default-browser-check", "--disable-blink-features=AutomationControlled"]}
         executable = chrome_executable()
         if executable:
             launch_kwargs["executable_path"] = executable

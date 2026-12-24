@@ -56,6 +56,10 @@ class CrawlManager:
         with self._lock:
             return len(self._cancel_events)
 
+    @property
+    def max_workers(self) -> int:
+        return int(self._executor._max_workers)
+
     def recover_stuck_jobs(self) -> int:
         db = SessionLocal()
         try:

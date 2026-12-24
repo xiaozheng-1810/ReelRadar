@@ -129,7 +129,23 @@ def chrome_executable() -> str | None:
 
 def _safe_headers(headers: dict[str, str]) -> dict[str, str]:
     blocked = {"host", "connection", "content-length", "cookie", "authorization"}
-    return {str(key): str(value) for key, value in headers.items() if str(key).lower() not in blocked}
+    cleaned: dict[str, str] = {}
+    for key, value in headers.items():
+        key_text = str(key)
+        # HTTP/2 pseudo-headers (:authority, :method, :path, :scheme) are not
+        # valid in Playwright's APIRequestContext and must never be replayed.
+        if key_text.startswith(":") or key_text.lower() in blocked:
+            continue
+        cleaned[key_text] = str(value)
+    return cleaned
+
+
+def _set_header(headers: dict[str, str], name: str, value: str) -> None:
+    """Set one header case-insensitively, avoiding duplicate Range/Referer keys."""
+    for key in list(headers):
+        if key.lower() == name.lower():
+            headers.pop(key, None)
+    headers[name] = value
 
 
 def _mime_extension(mime: str, default_ext: str) -> str:
@@ -159,6 +175,8 @@ class TargetCrawler:
         self.search_responses: list[dict[str, Any]] = []
         self._capture_media = False
         self._media_state: dict[str, Any] = {}
+        self._risk_signal: dict[str, Any] | None = None
+        self._login_signal: dict[str, Any] | None = None
 
     def _log(self, level: str, message: str, **details: Any) -> None:
         try:
@@ -237,6 +255,10 @@ class TargetCrawler:
         except Exception:
             pass
         self.search_responses.append(record)
+        if record.get("status") in (403, 429):
+            self._risk_signal = {"status": record.get("status"), "url": url}
+        if record.get("code") == 180200 or "权限不足" in record.get("msg", ""):
+            self._login_signal = {"code": record.get("code"), "msg": record.get("msg", "")}
 
     def _on_request(self, request) -> None:
         if not self._capture_media:
@@ -291,6 +313,10 @@ class TargetCrawler:
             pass
 
     def _raise_if_login_or_risk(self, page) -> None:
+        if self._risk_signal:
+            raise RiskControl(f"目标站点返回 HTTP {self._risk_signal.get('status')}，已停止抓取以保护账号。", details=dict(self._risk_signal))
+        if self._login_signal:
+            raise TargetLoginRequired()
         try:
             current_url = page.url or ""
         except Exception:
@@ -758,13 +784,22 @@ class TargetCrawler:
             return {"ok": False, "error": "未获取到媒体地址"}
         headers = _safe_headers(headers)
         first_headers = dict(headers)
-        first_headers.setdefault("Accept", "*/*")
-        first_headers.setdefault("Referer", settings.target_url)
+        if not any(key.lower() == "accept" for key in first_headers):
+            _set_header(first_headers, "Accept", "*/*")
+        if not any(key.lower() == "referer" for key in first_headers):
+            _set_header(first_headers, "Referer", settings.target_url)
+        # Some CDN endpoints reject an open-ended Range ("bytes=0-") when replayed
+        # through Playwright's APIRequestContext. Use bounded chunks and follow
+        # Content-Range until the complete file is assembled.
+        is_video = default_ext.lower() in {".mp4", ".webm"}
+        chunk_size = 2 * 1024 * 1024
+        if is_video:
+            _set_header(first_headers, "Range", f"bytes=0-{chunk_size - 1}")
         parts: list[bytes] = []
         mime = ""
         current_headers = first_headers
         try:
-            for _ in range(30):
+            for _ in range(200):
                 if cancel_event and cancel_event.is_set():
                     raise CrawlCancelled()
                 response = context.request.get(url, headers=current_headers, timeout=180000)
@@ -786,8 +821,10 @@ class TargetCrawler:
                     total_expected = int(match.group(3)) if match.group(3) != "*" else end + 1
                     if end + 1 >= total_expected:
                         break
+                    next_start = end + 1
+                    next_end = min(next_start + chunk_size - 1, total_expected - 1)
                     current_headers = dict(first_headers)
-                    current_headers["Range"] = f"bytes={end + 1}-{total_expected - 1}"
+                    _set_header(current_headers, "Range", f"bytes={next_start}-{next_end}")
                 else:
                     break
         except CrawlCancelled:

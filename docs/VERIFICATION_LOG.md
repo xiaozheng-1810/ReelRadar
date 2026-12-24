@@ -41,3 +41,15 @@
   - `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1` 后请求 `/api/health` 与 `/api/openapi.json`
 - 结果：编译退出码 0；M1 退出条件测试 **16 passed**；完整后端测试 **27 passed**（仅 1 条 Starlette TestClient 弃用警告）；服务启动成功，健康检查 200，OpenAPI 暴露 31 个路径；凭据扫描 0 命中。
 - 备注：M1 所有 24 项已勾选；真实目标站登录/结构探测将在 M2 使用受控浏览器验收，本阶段使用 Mock 探测结果验证接口与落库契约。
+
+### 2026-12-24 · M2-01～M2-42 浏览器登录与抓取器
+- 改动：修复 Python Playwright 媒体请求头中的 HTTP/2 伪头与重复 Range 头；媒体下载改为 2 MiB 分段 Range 并校验 MP4 文件头；增加风控响应全局停止信号、媒体 ID 回退、下载失败降级、单 Worker 属性、登录器可选 headless 验证模式；结构感知合并时保留默认选项并追加实时选项；新增登录、爬虫、筛选编排、结构探测测试。
+- 验证命令：
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_target_login.py -q`
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_crawler.py -q`
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_filter_execution.py -q`
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_schema_probe.py -q`
+  - `.venv\Scripts\python.exe -m pytest backend\tests -q`
+- 结果：登录器测试 2 项通过；爬虫单元/本地 DOM 测试 14 项通过；筛选编排 4 项通过；结构探测 1 项通过；完整后端测试 **48 passed**（1 条 Starlette TestClient 弃用警告）。
+- 真实验收：环境变量登录返回 `logged_in`；真实 2 条受控抓取 2/2 视频、2/2 封面成功；真实前 10 条受控抓取 10/10 抖音 ID、10/10 MP4、10/10 封面成功，耗时 224.4 秒，列表响应 2 次，视频合计 321,111,731 字节，封面合计 257,188 字节，未触发风控。真实结构感知返回 5 种搜索方式、4 个热门筛选、29 个品类、4 个素材形式、3 种账号类型、7 个时间范围、7 个排序项、16 个弹层筛选项，其中 11 个已支持、5 个待适配。
+- 备注：真实媒体仅在临时目录验证后清理；会话文件位于被 Git 忽略的 `data/target_session/`；凭据未写入源码、测试或日志；风控和登录失效不会自动重试。

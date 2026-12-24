@@ -183,6 +183,7 @@ def test_schema_probe_merges_live_data_and_reports_login_failure(registered_clie
     assert schema['source'] == 'live_probe'
     assert schema['version'] == '2026.12-test-probe'
     assert '结构测试品类' in schema['category']['options']
+    assert 'AI创作' in schema['material_form']['options']
     assert any(item['field'] == '结构测试排序' for item in schema['sort']['options'])
     score_filter = next(item for item in schema['popover_filters'] if item['label'] == '跑量分')
     assert score_filter['options'] == ['不限', '>90']

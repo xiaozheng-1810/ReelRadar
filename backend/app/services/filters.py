@@ -106,10 +106,19 @@ def schema_with_probe(base: dict[str, Any], probe: dict[str, Any]) -> dict[str, 
                 "date_ranges": "date_range",
             }[key]
             target = merged.get(mapped, {})
-            target["options"] = probe[key]
+            # Live probing can miss a lazily rendered option (for example AI创作
+            # inside the material-form control). Preserve the confirmed seed
+            # options and append newly discovered live options.
+            target["options"] = list(dict.fromkeys(list(probe[key]) + list(target.get("options", []))))
             merged[mapped] = target
     if probe.get("sort_options"):
-        merged["sort"]["options"] = probe["sort_options"]
+        live_by_field = {item.get("field"): item for item in probe["sort_options"] if item.get("field")}
+        merged_sort = []
+        for seed_item in merged.get("sort", {}).get("options", []):
+            field = seed_item.get("field")
+            merged_sort.append(live_by_field.pop(field, seed_item) if field in live_by_field else seed_item)
+        merged_sort.extend(live_by_field.values())
+        merged["sort"]["options"] = merged_sort
     if probe.get("popover_filters"):
         by_label = {item["label"]: item for item in probe["popover_filters"]}
         changed = []
