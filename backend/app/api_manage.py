@@ -214,7 +214,7 @@ def get_ranking(condition_id: int | None = Query(default=None), user: User = Dep
     }
 
 
-def _video_filter_conditions(db: Session, *, search: str, deleted: bool, condition_id: int | None) -> list:
+def _video_filter_conditions(db: Session, *, search: str, deleted: bool, condition_id: int | None, has_video: bool | None = None, ids: str = "") -> list:
     conditions = [Video.deleted_at.is_not(None) if deleted else Video.deleted_at.is_(None)]
     if search.strip():
         pattern = f"%{search.strip()}%"
@@ -229,8 +229,18 @@ def _video_filter_conditions(db: Session, *, search: str, deleted: bool, conditi
         if not latest:
             conditions.append(Video.id == -1)
         else:
-            ids = select(RankingItem.video_id).where(RankingItem.snapshot_id == latest.id, RankingItem.rank.is_not(None))
-            conditions.append(Video.id.in_(ids))
+            ids_subquery = select(RankingItem.video_id).where(RankingItem.snapshot_id == latest.id, RankingItem.rank.is_not(None))
+            conditions.append(Video.id.in_(ids_subquery))
+    if has_video is not None:
+        has_video_exists = select(VideoFile.id).where(
+            VideoFile.video_id == Video.id,
+            VideoFile.kind == "video",
+            VideoFile.status == "downloaded",
+        ).exists()
+        conditions.append(has_video_exists if has_video else ~has_video_exists)
+    if ids.strip():
+        parsed_ids = [int(value) for value in ids.split(",") if value.strip().isdigit()]
+        conditions.append(Video.id.in_(parsed_ids) if parsed_ids else Video.id == -1)
     return conditions
 
 
@@ -251,12 +261,13 @@ def list_videos(
     deleted: bool = Query(default=False),
     condition_id: int | None = Query(default=None),
     sort: str = Query(default="last_seen"),
+    has_video: bool | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=48, ge=1, le=200),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    conditions = _video_filter_conditions(db, search=search, deleted=deleted, condition_id=condition_id)
+    conditions = _video_filter_conditions(db, search=search, deleted=deleted, condition_id=condition_id, has_video=has_video)
     order = _video_order(sort)
     count_query = select(func.count(Video.id)).where(*conditions)
     total = db.scalar(count_query) or 0
@@ -279,11 +290,13 @@ def export_videos(
     deleted: bool = Query(default=False),
     search: str = Query(default="", max_length=120),
     condition_id: int | None = Query(default=None),
+    has_video: bool | None = Query(default=None),
+    ids: str = Query(default="", max_length=4000),
     sort: str = Query(default="last_seen"),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Response:
-    conditions = _video_filter_conditions(db, search=search, deleted=deleted, condition_id=condition_id)
+    conditions = _video_filter_conditions(db, search=search, deleted=deleted, condition_id=condition_id, has_video=has_video, ids=ids)
     videos = list(db.scalars(select(Video).where(*conditions).order_by(_video_order(sort), Video.id.desc())).all())
     if format.lower() == "json":
         import json

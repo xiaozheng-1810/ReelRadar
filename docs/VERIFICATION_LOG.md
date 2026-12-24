@@ -71,3 +71,13 @@
   - `.venv\Scripts\python.exe -m pytest backend\tests -q`
 - 结果：任务管理器/调度器测试 **8 passed**；任务与定时 API 测试 **2 passed**；完整后端测试 **70 passed**（1 条 Starlette TestClient 弃用警告）。3 个任务按提交顺序串行完成；登录失效、风控、待适配筛选、页面改版和普通错误均保留明确错误码；运行中任务可取消，排队任务可直接取消；风控任务未确认时拒绝重试；到期定时任务只入队一次，条件占用时推迟 5 分钟，禁用和未来任务不执行。
 - 备注：M4 全部 18 项已勾选；测试使用 Mock 抓取器，不访问真实目标站。
+
+### 2026-12-24 · M5-01～M5-47 Vue 管理端
+- 改动：初始化 Vue 3 + Vite + Vue Router + 图标库工程；建立暖白/深炭/橙色设计系统、主布局、通用弹窗/抽屉/Toast/分页/状态组件；实现登录注册、工作台、条件管理与动态筛选编辑器、当前榜单与作品详情、任务中心、作品库/回收站、定时任务、系统设置和审计日志；修复首次路由初始化前的未认证布局请求；后端补充作品库 `has_video`、已选 ID 导出和定时任务默认关闭契约。
+- 验证命令：
+  - `cd frontend && npm install`
+  - `cd frontend && npm run build`
+  - `powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1`
+  - `.venv\Scripts\python.exe work\m5_smoke.py`（临时数据目录 + Mock 快照）
+- 结果：`npm install` 退出码 0、0 个漏洞（图标包有弃用提示但不影响构建）；`npm run build` 退出码 0，Vite 构建 1600 个模块，`dist` 无 `.map` 文件；完整门禁 **71 backend passed + frontend build passed**；浏览器冒烟 `smoke_ok=true`、`errors=[]`、`bad_responses=[]`，完成注册→创建条件→Mock 快照→工作台→榜单详情→作品库删除→回收站恢复→任务→新建定时任务→保存设置；1366×768、1440×900、1920×1080 × 8 条主路由均无横向溢出。
+- 备注：冒烟截图保存在被 Git 忽略的 `work/m5_*.png`；真实目标站未在 M5 中访问。M5 全部 47 项已勾选。

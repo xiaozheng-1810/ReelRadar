@@ -142,6 +142,33 @@ def test_export_csv_and_json(registered_client, db_session):
     assert condition_export.status_code == 200
     assert len(condition_export.json()) == 2
 
+    selected_id = json_response.json()[0]["id"]
+    selected_export = registered_client.get(f"/api/videos/export?format=json&ids={selected_id}")
+    assert selected_export.status_code == 200
+    assert [item["id"] for item in selected_export.json()] == [selected_id]
+
+
+
+def test_video_list_and_export_support_has_video_filter(registered_client, db_session):
+    _condition, _job, _snapshot = _seed_snapshot(db_session, "has-video", [_item("video-missing", 1, "缺视频作品"), _item("video-present", 2, "有视频作品")])
+    present = db_session.scalar(select(Video).where(Video.platform_video_id == "video-present"))
+    video_dir = settings.media_dir / str(present.id)
+    video_dir.mkdir(parents=True, exist_ok=True)
+    content = b"fake-mp4-content"
+    (video_dir / "video_ok.mp4").write_bytes(content)
+    db_session.add(VideoFile(video_id=present.id, kind="video", local_path=f"media/{present.id}/video_ok.mp4", status="downloaded", is_current=True, mime_type="video/mp4", size_bytes=len(content), sha256=sha256_bytes(content)))
+    db_session.commit()
+
+    with_video = registered_client.get("/api/videos?has_video=true")
+    without_video = registered_client.get("/api/videos?has_video=false")
+    assert with_video.status_code == 200 and with_video.json()["total"] == 1
+    assert with_video.json()["items"][0]["platform_video_id"] == "video-present"
+    assert without_video.status_code == 200 and without_video.json()["total"] == 1
+    assert without_video.json()["items"][0]["platform_video_id"] == "video-missing"
+
+    export = registered_client.get("/api/videos/export?format=json&has_video=true")
+    assert export.status_code == 200
+    assert [item["platform_video_id"] for item in export.json()] == ["video-present"]
 
 def test_export_requires_authentication(client):
     assert client.get("/api/videos/export").status_code == 401

@@ -32,7 +32,7 @@ class ConditionIn(BaseModel):
 class ScheduleIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     condition_id: int
-    enabled: bool = True
+    enabled: bool = False
     interval_minutes: int = Field(default=120, ge=15, le=10080)
 
 
