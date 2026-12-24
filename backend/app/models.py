@@ -141,7 +141,11 @@ class Video(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
 
-    files: Mapped[list[VideoFile]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    files: Mapped[list[VideoFile]] = relationship(
+        back_populates="video",
+        cascade="all, delete-orphan",
+        foreign_keys="VideoFile.video_id",
+    )
     metric_history: Mapped[list[MetricHistory]] = relationship(back_populates="video", cascade="all, delete-orphan")
     ranking_items: Mapped[list[RankingItem]] = relationship(back_populates="video", cascade="all, delete-orphan")
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -38,11 +39,14 @@ async def lifespan(_app: FastAPI):
     init_db()
     _seed_schema()
     crawl_manager.recover_stuck_jobs()
-    scheduler_service.start()
+    scheduler_enabled = os.getenv("CMM_DISABLE_SCHEDULER", "").lower() not in {"1", "true", "yes"}
+    if scheduler_enabled:
+        scheduler_service.start()
     try:
         yield
     finally:
-        scheduler_service.stop()
+        if scheduler_enabled:
+            scheduler_service.stop()
 
 
 app = FastAPI(title="蝉妈妈直播引流素材库", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
