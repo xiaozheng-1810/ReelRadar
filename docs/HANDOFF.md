@@ -3,8 +3,8 @@
 > 快照时间：2026-12-25
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
 > 当前分支：`main`
-> 当前基线 HEAD：`4384dff feat: complete M6-33 project logo and status record`
-> 当前工作区：M6-34 前后端开发启动脚本已完成并记录；除本机忽略文件外无其他业务改动。
+> 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
+> 当前工作区：M6-34 已提交并推送，工作区干净；后续开发以最新 HEAD 为准。
 > **当前状态：M6 仍处于集成测试与打包前阶段；M6-32、M6-33、M6-34 已完成，其余 M6 任务未完成。**
 
 ---
@@ -27,6 +27,7 @@
 ### 已完成提交
 
 ```text
+0ed7379 feat: complete M6-34 dev startup scripts
 4384dff feat: complete M6-33 project logo and status record
 fdd99d0 feat: complete M6-32 brand and sidebar polish
 66ff87e feat: complete M5 Vue operations dashboard
