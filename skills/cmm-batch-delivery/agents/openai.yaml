@@ -1,0 +1,5 @@
+interface:
+  display_name: "小批次开发交接"
+  short_description: "按单任务小批次推进开发、验证、状态更新与上下文交接"
+  brand_color: "#2F855A"
+  default_prompt: "使用 $cmm-batch-delivery 只推进当前一个开发批次，并留下可恢复的短交接记录。"

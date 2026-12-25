@@ -104,3 +104,8 @@
   - 隔离前端启动：`scripts/start_frontend.ps1 -Port 5174`；请求 `http://127.0.0.1:5174/`
 - 结果：PowerShell AST 解析全部通过；`-CheckOnly` 全部通过；后端实际启动后 `127.0.0.1:8876` 正常监听，健康检查返回 200 且 `ok=true`；前端实际启动后 `127.0.0.1:5174` 正常监听，页面返回 200 且标题包含「归领素材雷达」；两个测试进程树均已停止，临时数据目录已清理。
 - 备注：未改动后端业务逻辑、数据库结构或凭据；现有 `127.0.0.1:8765` 后端服务与工具运行时 Node 进程未受影响。
+### 2026-12-25 · M6-35 开发辅助小批次技能
+- 改动：新增项目级 `cmm-batch-delivery` 技能，明确单任务小批次、最小必要上下文、命令超时、真实验收停止条件、证据勾选、阻塞记录和短交接格式；同步 `skills/README.md` 与 `AGENTS.md` 技能入口。
+- 验证命令：`.venv\Scripts\python.exe C:\Users\GLYL\.codex\skills\.system\skill-creator\scripts\quick_validate.py skills\cmm-batch-delivery`；检查技能索引与任务清单。
+- 结果：校验器输出 `Skill is valid!`；技能目录包含 `SKILL.md` 与 `agents/openai.yaml`，索引已同步。
+- 备注：技能用于后续 M6 小批次推进，下一批执行 B01 / M6-01。

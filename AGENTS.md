@@ -10,6 +10,7 @@
 2. 查阅 `TASK_CHECKLIST.md`，找到对应任务编号与验收条件。
 3. 根据任务领域读取 `skills/` 中至少一个匹配的 `SKILL.md`：
    - 通用实现：`skills/cmm-feature-delivery/SKILL.md`
+   - 小批次开发/上下文交接：`skills/cmm-batch-delivery/SKILL.md`
    - 爬虫/筛选/登录/媒体：`skills/cmm-crawler-maintenance/SKILL.md`
    - 数据/判重/快照/回收站：`skills/cmm-data-integrity/SKILL.md`
    - API/认证/序列化：`skills/cmm-api-contract/SKILL.md`
