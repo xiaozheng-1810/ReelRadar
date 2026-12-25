@@ -117,3 +117,17 @@
   - `.venv\Scripts\python.exe -m pytest backend\tests -q`（全量上限 300 秒）
 - 结果：12/12 测试文件退出码 0，共 **71 passed**；全量 pytest 退出码 0，**71 passed, 1 warning in 5.96s**；唯一警告为 Starlette TestClient 对 httpx 的弃用提示。
 - 备注：首次在沙箱内运行时，`test_auth.py` 在 TestClient 启动阶段触发 120 秒超时；`faulthandler` 堆栈显示停在 Windows asyncio 的本地 socketpair `socket.accept()`，与认证逻辑无关。在获准的非沙箱环境重跑后逐文件和全量均通过；未访问真实目标站，也未写入正式 `data/`。
+
+### 2026-12-25 · 测试基线提交 c331a92
+- 改动：提交工作区已有两处未提交测试改动：`backend/tests/test_auth.py` 扩展未登录 401 权限边界（覆盖 34 个受保护路由及请求体）；`backend/tests/test_foundation.py` 新增工作台、目标站登录窗口、清除会话和审计日志冒烟。
+- 验证命令：`.venv\Scripts\python.exe -m pytest backend\tests\test_auth.py backend\tests\test_foundation.py -q`
+- 结果：**14 passed, 1 warning**，退出码 0。
+- 备注：该提交只包含此前的测试改动，不属于 B02 实现；B02 的验证见下条。
+
+### 2026-12-25 · M6-02 API 冒烟测试
+- 改动：新增 `backend/tests/test_api_smoke.py`，5 项 TestClient 冒烟覆盖认证与共享作品库、条件 CRUD、任务与定时任务、榜单/作品库/回收站/导出/媒体、工作台/设置/结构/目标站状态/审计，并断言 404/409/422 错误契约。未修改业务代码。
+- 验证命令：
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_api_smoke.py -q`（上限 120 秒）
+  - `.venv\Scripts\python.exe -m pytest backend\tests -q`（上限 300 秒）
+- 结果：冒烟 **5 passed, 1 warning**；全量 **77 passed, 1 warning in 11.96s**，退出码 0；唯一警告为 Starlette TestClient 对 httpx 的弃用提示。
+- 备注：测试使用临时数据目录，未访问真实目标站、未写入正式 `data/`；首次运行发现两处测试期望与实际契约不符（同条件活动任务时立即执行返回现有任务、注册不写 login 审计），已按实际契约修正测试期望，业务代码未改。
