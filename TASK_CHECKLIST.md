@@ -286,7 +286,7 @@
 
 - [x] **M6-01 后端单元测试**：认证、条件指纹、判重、哈希复用、快照差异、删除保护、调度、设置校验全部通过。
 - [x] **M6-02 API 冒烟测试**：使用 FastAPI TestClient 覆盖完整 CRUD 和权限边界。新增 `backend/tests/test_api_smoke.py` 5 项冒烟（认证与共享库、条件 CRUD、任务/定时任务、榜单/作品库/回收站/导出/媒体、工作台/设置/结构/目标站状态/审计与 404/409/422 错误契约）；`test_auth.py` 未登录 401 用例覆盖 34 个受保护路由。验证：`pytest backend/tests/test_api_smoke.py -q` 5 passed；全量 `pytest backend/tests -q` **77 passed, 1 warning**（2026-12-25）。
-- [ ] **M6-03 Mock 抓取集成测试**：通过注入 Mock Crawler 完成一次成功任务、一次风控失败、一次页面改版失败、一次取消。
+- [x] **M6-03 Mock 抓取集成测试**：通过注入 Mock Crawler 完成一次成功任务、一次风控失败、一次页面改版失败、一次取消。新增 `backend/tests/test_mock_crawl_integration.py` 4 项：经真实任务队列与 `/api/conditions/{id}/crawl`、`/api/jobs/{id}/cancel` API 路径走成功（快照/作品入库/日志）、`RISK_CONTROL`（risk_detected、无自动重试、人工确认前 409）、`PAGE_STRUCTURE_CHANGED`（中文指引）、取消（`CANCELLED`、无快照/无错误日志）；每场景断言 Mock 只被调用一次且清理被调用。验证：该文件 **4 passed**；全量 `pytest backend/tests -q` **81 passed, 1 warning**（2026-12-25）。
 - [ ] **M6-04 前端构建测试**：干净安装后 `npm ci && npm run build` 成功。
 - [ ] **M6-05 本地服务冒烟**：启动后端、打开构建后页面、注册、登录、创建条件、访问工作台均正常。
 

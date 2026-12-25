@@ -3,19 +3,19 @@
 > 快照时间：2026-12-25
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
 > 当前分支：`main`
-> 当前 HEAD：以 `git log -1` 为准；最近批次为 c331a92 测试基线 + 本轮 M6-02 提交
+> 当前 HEAD：以 `git log -1` 为准；最近批次为 c331a92 测试基线 + 本轮 M6-02 / M6-03 提交
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
-> 当前工作区：B02 / M6-02 API 冒烟测试已完成并验证通过（新增 `backend/tests/test_api_smoke.py`，全量 77 passed）。
-> **当前状态：M6 仍处于集成测试与打包前阶段；M6-01、M6-02、M6-32、M6-33、M6-34、M6-35 已完成，其余 M6 任务未完成；下一步 B03 / M6-03。**
+> 当前工作区：B03 / M6-03 Mock 抓取集成测试已完成并验证通过（新增 `backend/tests/test_mock_crawl_integration.py`，全量 81 passed）。
+> **当前状态：M6 仍处于集成测试与打包前阶段；M6-01、M6-02、M6-03、M6-32、M6-33、M6-34、M6-35 已完成，其余 M6 任务未完成；下一步 B04 / M6-04。**
 
 ### 最新批次交接（2026-12-25）
 ```text
-批次：B02 / M6-02
+批次：B03 / M6-03
 结果：通过
-改动：新增 backend/tests/test_api_smoke.py（5 项 TestClient 冒烟）；更新 TASK_CHECKLIST / VERIFICATION_LOG / HANDOFF
-验证：pytest backend/tests/test_api_smoke.py -q → 5 passed；pytest backend/tests -q → 77 passed, 1 warning
-证据：退出码 0；77 passed, 1 warning in 11.96s；未访问真实目标站、未写入正式 data/
-下一批：B03 / M6-03 Mock 抓取集成测试
+改动：新增 backend/tests/test_mock_crawl_integration.py（成功/风控/改版/取消 4 场景）；更新 TASK_CHECKLIST / VERIFICATION_LOG / HANDOFF
+验证：pytest backend/tests/test_mock_crawl_integration.py -q → 4 passed；pytest backend/tests -q → 81 passed, 1 warning
+证据：退出码 0；81 passed, 1 warning in 9.72s；未访问真实目标站、未写入正式 data/
+下一批：B04 / M6-04 前端构建测试
 风险/需要用户：无
 ```
 

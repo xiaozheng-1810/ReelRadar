@@ -131,3 +131,11 @@
   - `.venv\Scripts\python.exe -m pytest backend\tests -q`（上限 300 秒）
 - 结果：冒烟 **5 passed, 1 warning**；全量 **77 passed, 1 warning in 11.96s**，退出码 0；唯一警告为 Starlette TestClient 对 httpx 的弃用提示。
 - 备注：测试使用临时数据目录，未访问真实目标站、未写入正式 `data/`；首次运行发现两处测试期望与实际契约不符（同条件活动任务时立即执行返回现有任务、注册不写 login 审计），已按实际契约修正测试期望，业务代码未改。
+
+### 2026-12-25 · M6-03 Mock 抓取集成测试
+- 改动：新增 `backend/tests/test_mock_crawl_integration.py`，通过 monkeypatch 注入 Mock Crawler 到真实 `CrawlManager`/API 链路，覆盖四个场景：成功任务、风控失败、页面改版失败、运行中取消。未修改业务代码。
+- 验证命令：
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_mock_crawl_integration.py -q`（上限 120 秒）
+  - `.venv\Scripts\python.exe -m pytest backend\tests -q`（上限 300 秒）
+- 结果：Mock 集成 **4 passed, 1 warning in 0.92s**；全量 **81 passed, 1 warning in 9.72s**，退出码 0。
+- 备注：每场景断言 Mock 只被调用一次、`cleanup_incoming` 被调用且无后续自动请求；风控场景断言无快照/无新任务、未确认重试返回 409；取消场景无快照且不写 ErrorLog。测试全程使用临时数据目录，未访问真实目标站。首次运行两处失败来自测试写法：`CrawlCancelled()` 不接受位置参数、成功日志文本在 `stage` 字段而非日志消息，已修正测试；另有调试脚本 `work/dbg_mock.py`、`work/dbg_cancel.py`、`work/probe_public_routes.py`、`work/check_protected_coverage.py` 位于被 Git 忽略的 `work/`。
