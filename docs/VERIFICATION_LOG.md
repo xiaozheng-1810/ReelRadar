@@ -184,3 +184,15 @@
 - 结果：探测 HTTP 200，耗时 30.1 秒；结构版本由 `2026.12-seed` 更新为 **`2026.12.25-0841`**，`source=live_probe`、`detected_at=2026-12-25T08:41:06Z`；`GET /api/schema` 读到相同版本；审计 `probe_filter_schema` 已记录。规模：搜索方式 5、热门筛选 4、品类 29、素材形式 5、账号类型 3、时间范围 7、排序项 7、弹层筛选 16 中已支持 11 / 待适配 5（发现城市、受众画像、广告属性、素材属性、直播筛选，均有原因）。品类相比 seed 新增 1 个（`快速检索品类`），其余列表无变化。
 - UI 核对：构建版 `/conditions` 的 `.alert-warning` 文案包含全部 5 个待适配标签及原因；新建条件抽屉头部显示“选项来自最新筛选结构；待适配项不会出现在可选区域”，底部显示“当前有 5 个待适配筛选项未显示”。截图 `work/b07_conditions_after_probe.png`、`work/b07_conditions_drawer.png`（Git 忽略）。页面无 JS 报错。
 - 备注：`work/b07_schema_probe.py` 的 UI 段因前端认证守卫读 `localStorage.cmm_token`（不是 Cookie）而超时；已用 `work/b07_ui_verify.py` 补做 UI 核对。探测本身只执行一次、未自动重试；第一次（游客态误判期间）的 409 已记录在 M6-06 更正条目中。
+
+
+### 2026-12-25 · M6-08 单条件抓取验收
+- 改动：B08 前置小改动 `backend/app/services/library.py` 将 `search_response_count` 写入快照 `summary`，`backend/tests/test_library.py` 增加断言（提交 `d193a42`，全量 83 passed）。随后重启 8765 后端（PID 20812，健康检查 ok）。
+- 验证命令：`.venv\Scripts\python.exe work\b08_real_crawl.py`（通过运行中后端 API 创建条件并依次执行 `top_n=2`、`top_n=10` 两阶段真实抓取；上限 420s + 900s）。
+- 结果：
+  - 条件：`M6-08 食品饮料真实抓取验收`，filters `{category: 食品饮料}`，结构版本 `2026.12.25-0841`。
+  - **阶段 1（top_n=2，job #1）**：success，100%，耗时 **62.3 秒**（DB started→finished 60.6s）；ranked 2 条，`new_count=2`、video_downloaded 2、cover_downloaded 2、total_results 4800、search_response_count 2。
+  - **阶段 2（top_n=10，job #2）**：success，100%，耗时 **203.3 秒**（DB 202.6s）；ranked 10 条（前 2 条 retained、后 8 条 new），`new_count=8`、`retained_count=2`、`dropped_count=0`、video_downloaded 10、cover_downloaded 10、cover_failed 0、total_results 4800、search_response_count 2，`previous_snapshot_id=1`。
+  - 数据：10 个 Video 记录、24 个 VideoFile 行（video downloaded 12 行含旧 non-current 2 条、cover downloaded 12 行）；4 个路径为哈希复用共用（旧 non-current + 新 current），磁盘 20 个不同文件；video 总大小 597,749,977 字节、cover 399,933 字节（按 VideoFile 行）；媒体目录实际占用约 437,977,720 字节。无 `unknown_` 回退 ID、无 `deleted_at`、无重复视频记录。
+  - 规则：任务 1 finished 09:32:57.558，任务 2 started 09:32:59.308（无重叠）；job2 拟人等待日志 9 条：7.8/5.5/8.9/10.7/5.4/7.1/7.8/6.8/8.6 秒，均在 5–12 秒；无 risk_detected、无 error_code。`_incoming` 目录已清空。
+- 备注：`run_score` 多数为 0.0 是页面显示值（raw `run_score_text='0'`），不是解析失败；前 2 条 `run_score_text` 分别为 87、0，第 8 条为 3。结果文件 `work/b08_real_crawl_result.json`、`work/b08_stage1_result.json`（Git 忽略）。`ranked_preview` 字段为空因脚本读取位置不对（video 信息在 `item.video`），实际用 `work/b08_ranked.py` 从 `snapshot_to_dict` 复核到 10 条标题/分数/`has_video=True`/`has_cover=True`。**未开始 B09 文件验收、未开始 B10 二次抓取**。
