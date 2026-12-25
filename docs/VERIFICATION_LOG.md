@@ -176,3 +176,11 @@
 - 只读复核（`work/b07_diag.py`，一次页面加载）：最终 URL `/case/liveDrainageSearch/`；`card_item_count=48`；`search_responses=[{"status":200,"code":0,"msg":"success"}]`；`login_words=[]`；会话 cookie 名单含 `MTL-TOKEN`（不输出值）。
 - 结果：B06 / M6-06 真正通过（旧游客态误判已更正）。
 - 下一步：重做 B07 / M6-07 一次真实结构感知探测。
+
+
+### 2026-12-25 · M6-07 结构感知验收
+- 改动：无业务代码改动；新增被 Git 忽略的 `work/b07_schema_probe.py`、`work/b07_ui_verify.py` 等验收脚本。
+- 验证命令：`.venv\Scripts\python.exe work\b07_schema_probe.py`（真实 `POST /api/schema/probe` 一次，上限 360 秒）；随后用 `work/b07_ui_verify.py` 以本地短时 token 打开构建版条件页。
+- 结果：探测 HTTP 200，耗时 30.1 秒；结构版本由 `2026.12-seed` 更新为 **`2026.12.25-0841`**，`source=live_probe`、`detected_at=2026-12-25T08:41:06Z`；`GET /api/schema` 读到相同版本；审计 `probe_filter_schema` 已记录。规模：搜索方式 5、热门筛选 4、品类 29、素材形式 5、账号类型 3、时间范围 7、排序项 7、弹层筛选 16 中已支持 11 / 待适配 5（发现城市、受众画像、广告属性、素材属性、直播筛选，均有原因）。品类相比 seed 新增 1 个（`快速检索品类`），其余列表无变化。
+- UI 核对：构建版 `/conditions` 的 `.alert-warning` 文案包含全部 5 个待适配标签及原因；新建条件抽屉头部显示“选项来自最新筛选结构；待适配项不会出现在可选区域”，底部显示“当前有 5 个待适配筛选项未显示”。截图 `work/b07_conditions_after_probe.png`、`work/b07_conditions_drawer.png`（Git 忽略）。页面无 JS 报错。
+- 备注：`work/b07_schema_probe.py` 的 UI 段因前端认证守卫读 `localStorage.cmm_token`（不是 Cookie）而超时；已用 `work/b07_ui_verify.py` 补做 UI 核对。探测本身只执行一次、未自动重试；第一次（游客态误判期间）的 409 已记录在 M6-06 更正条目中。
