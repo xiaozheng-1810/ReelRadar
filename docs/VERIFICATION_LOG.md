@@ -147,3 +147,9 @@
   - `cd frontend; npm.cmd run build`（上限 300 秒）
 - 结果：`npm ci` 退出码 0，**added 37 packages, 0 vulnerabilities**（仅 lucide-vue-next 弃用提示）；`npm run build` 退出码 0，**✓ built in 2.10s**；`frontend/dist` 25 个文件，`.map` 数量为 0，`index.html` 与 `brand-logo.png` 存在。
 - 备注：本机 PowerShell 默认禁止运行 `npm.ps1`，故使用 `npm.cmd`；Vite 开发服务器已停止（5173 不再监听），后端 8765 仍在监听；工作区干净。B05 使用隔离端口自启服务。
+
+### 2026-12-25 · M6-05 本地服务冒烟
+- 改动：无业务代码改动；新增被 Git 忽略的冒烟脚本 `work/m6_05_smoke.py`，使用隔离 `CMM_DATA_DIR` 与隔离端口 `8891` 启动 `backend/run_server.py`，Playwright + 系统 Chrome（headless）打开生产构建页面完成关键流程。
+- 验证命令：`$env:PYTHONIOENCODING='utf-8'; .venv\Scripts\python.exe work\m6_05_smoke.py`（上限 240 秒）
+- 结果：`smoke_ok=true`、`errors=[]`、`bad_responses=[]`，退出码 0。流程：打开构建后页面→注册（`m6_smoke_operator`）→退出→用注册账号登录→新建条件「M6冒烟-食品饮料近7天」→工作台显示该条件；6 条主路由（conditions/ranking/jobs/library/schedules/settings）无横向溢出；`/api/health` 返回 `frontend_built=true`，静态 index JS 返回 200（122229 字节）。
+- 备注：测试数据目录位于 `%TEMP%\cmm_m6_05_smoke_20261225`，正式 `data/` 文件的 mtime/size 校验无变化；结束后隔离后端进程已退出（8891 不再监听），临时数据目录已删除；既有 8765 后端仍在监听。截图保存于被 Git 忽略的 `work/m6_05_*.png`。
