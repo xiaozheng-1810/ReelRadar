@@ -159,6 +159,42 @@ def test_target_status_reports_state_file_and_credential_configuration(registere
         state_path.unlink(missing_ok=True)
 
 
+
+
+def test_dashboard_and_target_session_action_endpoints_smoke(registered_client, monkeypatch):
+    dashboard = registered_client.get("/api/dashboard")
+    assert dashboard.status_code == 200
+    payload = dashboard.json()
+    assert {
+        "stats", "target_session", "runtime_options", "recent_jobs", "conditions",
+        "latest_snapshot", "selected_condition", "schema_version",
+    } <= payload.keys()
+
+    login_calls = []
+    monkeypatch.setattr(
+        "app.api_core.start_interactive_login",
+        lambda: (login_calls.append(True) or True, "已打开目标站点登录窗口"),
+    )
+    monkeypatch.setattr("app.api_core.login_running", lambda: False)
+    login = registered_client.post("/api/target/login")
+    assert login.status_code == 200
+    assert login.json()["accepted"] is True
+    assert login.json()["message"] == "已打开目标站点登录窗口"
+    assert login.json()["login_window_running"] is False
+    assert login_calls == [True]
+
+    state_path = settings.target_state_path
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text('{"cookies":[],"origins":[]}', encoding="utf-8")
+    cleared = registered_client.delete("/api/target/session")
+    assert cleared.status_code == 200
+    assert cleared.json()["ok"] is True
+    assert not state_path.exists()
+
+    actions = [item["action"] for item in registered_client.get("/api/audit-logs").json()["items"]]
+    assert {"start_target_login", "clear_target_session"} <= set(actions)
+
+
 def test_schema_probe_merges_live_data_and_reports_login_failure(registered_client, db_session, monkeypatch):
     def fake_probe(self):
         return {

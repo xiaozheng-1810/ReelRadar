@@ -136,22 +136,45 @@ def test_open_registration_and_shared_library(client):
 
 def test_unauthenticated_protected_routes_return_401(client):
     protected = [
-        ("GET", "/api/auth/me"),
-        ("GET", "/api/conditions"),
-        ("GET", "/api/dashboard"),
-        ("GET", "/api/jobs"),
-        ("GET", "/api/schema"),
-        ("GET", "/api/settings"),
-        ("GET", "/api/target/status"),
-        ("GET", "/api/schedules"),
-        ("GET", "/api/videos"),
-        ("GET", "/api/videos/export"),
+        ("GET", "/api/auth/me", None),
+        ("GET", "/api/dashboard", None),
+        ("GET", "/api/schema", None),
+        ("POST", "/api/schema/probe", None),
+        ("GET", "/api/target/status", None),
+        ("POST", "/api/target/login", None),
+        ("DELETE", "/api/target/session", None),
+        ("GET", "/api/settings", None),
+        ("PUT", "/api/settings", {"min_delay_seconds": 5, "max_delay_seconds": 12, "download_video": True, "download_cover": True, "top_n": 10}),
+        ("GET", "/api/audit-logs", None),
+        ("GET", "/api/conditions", None),
+        ("POST", "/api/conditions", {"name": "未登录测试条件", "filters": {"category": "食品饮料"}}),
+        ("GET", "/api/conditions/1", None),
+        ("PUT", "/api/conditions/1", {"name": "未登录测试条件", "filters": {"category": "食品饮料"}}),
+        ("DELETE", "/api/conditions/1", None),
+        ("POST", "/api/conditions/1/crawl", None),
+        ("GET", "/api/jobs", None),
+        ("GET", "/api/jobs/1", None),
+        ("POST", "/api/jobs/1/cancel", None),
+        ("POST", "/api/jobs/1/retry", None),
+        ("GET", "/api/ranking", None),
+        ("GET", "/api/videos", None),
+        ("GET", "/api/videos/export", None),
+        ("POST", "/api/videos/bulk-delete", {"ids": []}),
+        ("POST", "/api/videos/restore", {"ids": []}),
+        ("POST", "/api/videos/purge", {"ids": []}),
+        ("GET", "/api/videos/1", None),
+        ("DELETE", "/api/videos/1", {"reason": "unauthorized"}),
+        ("GET", "/api/media/1/video", None),
+        ("GET", "/api/schedules", None),
+        ("POST", "/api/schedules", {"name": "未登录测试定时", "condition_id": 1, "enabled": False, "interval_minutes": 30}),
+        ("PUT", "/api/schedules/1", {"interval_minutes": 30}),
+        ("DELETE", "/api/schedules/1", None),
+        ("POST", "/api/schedules/1/run", None),
     ]
-    for method, path in protected:
-        response = client.request(method, path)
+    for method, path, payload in protected:
+        response = client.request(method, path, json=payload) if payload is not None else client.request(method, path)
         assert response.status_code == 401, f"{method} {path} returned {response.status_code}"
     assert client.get("/api/health").status_code == 200
-
 
 def test_audit_log_records_auth_and_condition_changes(registered_client, db_session):
     condition = registered_client.post(
