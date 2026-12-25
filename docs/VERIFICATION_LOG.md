@@ -160,3 +160,11 @@
 - 验证命令：`$env:PYTHONIOENCODING='utf-8'; .venv\Scripts\python.exe work\b06_login.py`（上限 300 秒，后台任务）
 - 结果：返回 `status=logged_in`、`message=目标站点登录成功`；会话文件 `data/target_session/state.json` 存在、23247 字节、mtime 在本次运行后更新；`git check-ignore` 确认该文件由 `.gitignore` 的 `target_session/` 规则忽略；状态接口 `status=logged_in`、`has_state=true`、`login_window_running=false`、`credentials_configured=false`。
 - 备注：用户此前已在外部 Chrome 登录目标站；应用按 B06 打开可见登录窗口，复用本机会话校验目标素材页并保存，只执行一次、未重试。未输出或写入账号密码、Cookie、Token 或完整 storage_state；工作区仅文档变更。
+
+
+### 2026-12-25 · M6-06 登录验收（误判更正）与 M6-07 阻塞
+- 现象：B06 后将 `status=logged_in` 写入清单；随后执行 B07 一次真实结构探测 `POST /api/schema/probe` 返回 **409 `TARGET_LOGIN_REQUIRED`**。只读诊断（一次页面加载，不重试）显示最终 URL 仍为 `/case/liveDrainageSearch/`、页面含“注册/登录”与 4 张 `.card-item`、搜索接口返回 `code=180200 权限不足`；`data/target_session/state.json` 中 10 个 cookie 无登录态 cookie（仅统计/风控类）。
+- 根因：`app/services/target_login.py::_verify_target` 只判断 `body` 不同时含“密码登录+请输入11位手机号”以及 `.search-menu, .card-item` 数量 > 0；游客页也会渲染 `.search-menu` 与示例卡片，因此把游客页误判成已登录并保存了游客会话。B06 的“成功”不成立，已把 `TASK_CHECKLIST.md` 中 **M6-06 改回 `[ ]`** 并记录原因。
+- 修复（`backend/app/services/target_login.py`）：新增 `_is_guest_page`（页面含“注册/登录”或 `.btn-login` 存在）；`_verify_target` 增加 URL 含 `/login`、页面含“注册/登录/密码登录/短信登录/注册”文本、以及搜索响应 `180200/权限不足` 的拒绝条件；`run_interactive_login` 打开目标页发现游客态时点击登录入口进入 `/login` 等待用户在可见窗口人工登录，登录后重新加载目标页并清空旧搜索信号，若仍权限不足则返回 `login_failed` 且**不保存** `state.json`。新增响应观察器 `_observe_search_response`。
+- 测试：`backend/tests/test_target_login.py` 新增 2 项回归（游客页不判已登录且会重新打开登录入口；登录后仍权限不足不保存会话）。命令：`.venv\Scripts\python.exe -m pytest backend\tests\test_target_login.py -q` → **4 passed, 1 warning**；`.venv\Scripts\python.exe -m pytest backend\tests -q` → **83 passed, 1 warning in 7.82s**，退出码 0。
+- 备注：一次调试运行曾因 `timeout_seconds=0` 被 `or` 回退为 240 秒默认值挂起，已终止测试进程并改用 `CMM_TARGET_LOGIN_TIMEOUT=0` 环境变量，随后测试通过。未访问真实目标站做任何重试；只读诊断两次（一次加载页面、一次点击游客登录按钮确认跳转 `/login`）。没有输出 Cookie/Token/密码。下一步需重启后端加载修复后，再由用户在实际打开的可见登录窗口完成登录。

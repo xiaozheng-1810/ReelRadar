@@ -30,12 +30,54 @@ def _set_status(status: str, message: str) -> None:
         db.close()
 
 
-def _verify_target(page) -> bool:
+def _page_text(page) -> str:
     try:
-        body = page.locator("body").inner_text(timeout=3000)
+        return page.locator("body").inner_text(timeout=3000) or ""
     except Exception:
-        body = ""
-    if "密码登录" in body and "请输入11位手机号" in body:
+        return ""
+
+
+def _is_guest_page(page) -> bool:
+    """游客页同样会渲染 .search-menu 和少量示例卡片，不能用这两个选择器判断已登录。"""
+    if "注册/登录" in _page_text(page):
+        return True
+    try:
+        return page.locator(".btn-login").count() > 0
+    except Exception:
+        return False
+
+
+def _observe_search_response(response, state: dict) -> None:
+    """记录搜索接口是否返回登录失效/权限不足，避免把游客页当成已登录。"""
+    try:
+        if "/v1/live/search" not in response.url:
+            return
+        if response.status in (403, 429):
+            state["risk_stop"] = f"HTTP {response.status}"
+        payload = response.json()
+    except Exception:
+        return
+    if not isinstance(payload, dict):
+        return
+    code = payload.get("code")
+    message = str(payload.get("msg") or "")
+    if code == 180200 or "权限不足" in message:
+        state["permission_denied"] = True
+
+
+def _verify_target(page, search_state: dict | None = None) -> bool:
+    try:
+        current_url = page.url or ""
+    except Exception:
+        current_url = ""
+    if "/login" in current_url:
+        return False
+    text = _page_text(page)
+    if "注册/登录" in text or "短信登录/注册" in text:
+        return False
+    if "密码登录" in text and "请输入11位手机号" in text:
+        return False
+    if search_state and search_state.get("permission_denied"):
         return False
     try:
         return page.locator(".search-menu, .card-item").count() > 0
@@ -67,8 +109,21 @@ def run_interactive_login(*, timeout_seconds: int | None = None, headless: bool 
         context = browser.new_context(**ctx_kwargs)
         page = context.new_page()
         page.set_default_timeout(18000)
+        search_state: dict = {}
+        page.on("response", lambda response: _observe_search_response(response, search_state))
         page.goto(settings.target_url, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(5000)
+        if "/login" not in page.url and _is_guest_page(page):
+            # 保存的会话可能已过期，目标页退化成游客页。点击页面上的登录入口，
+            # 让用户在可见窗口里用官方登录页重新登录，而不是把游客页当成已登录。
+            try:
+                entry = page.locator(".btn-login").first
+                if entry.count() == 0:
+                    entry = page.get_by_text("注册/登录", exact=False).first
+                entry.click(timeout=8000)
+            except Exception as exc:
+                raise RuntimeError("目标站点登录已失效，且未能打开登录入口。请在「系统设置」中重新登录后再试。") from exc
+            page.wait_for_timeout(2500)
         if "/login" in page.url:
             phone = (os.getenv("CMM_TARGET_PHONE") or os.getenv("CMM_USER") or "").strip()
             password = os.getenv("CMM_TARGET_PASSWORD") or os.getenv("CMM_PASS") or ""
@@ -96,15 +151,19 @@ def run_interactive_login(*, timeout_seconds: int | None = None, headless: bool 
                 page.wait_for_timeout(700)
             if "/login" in page.url:
                 raise RuntimeError("等待登录超时。请重新点击登录并在弹出的浏览器中完成登录或安全验证。")
+            # 重新进入目标页后以新的搜索响应为准，不沿用登录前的游客响应。
+            search_state.clear()
             try:
                 page.goto(settings.target_url, wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(6000)
             except Exception:
                 pass
-        if not _verify_target(page):
+        if not _verify_target(page, search_state):
             # Give a slow SPA a little more time before declaring failure.
             page.wait_for_timeout(5000)
-        if not _verify_target(page):
+        if search_state.get("permission_denied"):
+            raise RuntimeError("目标站点仍提示权限不足或登录已失效，未保存会话。请在登录窗口完成登录后重试。")
+        if not _verify_target(page, search_state):
             raise RuntimeError("登录后仍未进入目标素材页，请确认账号具有直播引流素材权限。")
         settings.target_state_path.parent.mkdir(parents=True, exist_ok=True)
         context.storage_state(path=str(settings.target_state_path))
