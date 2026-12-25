@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-项目处于开发前准备（M0）阶段，已具备开发宪法、项目技能、后端骨架和环境模板。功能开发从 `TASK_CHECKLIST.md` 的 **M0-04 复核完成 → M1 后端基础** 开始按顺序推进。
+M0～M5 已完成，前后端核心功能、Vue 管理端和本地数据链路已落地；当前处于 M6 集成测试、真实受控验收与 Windows 打包阶段，剩余任务以 `TASK_CHECKLIST.md` 为准。
 
 ## 项目入口
 
@@ -26,8 +26,15 @@
 ```powershell
 cd D:\Desktop\电商素材拉取项目
 powershell -ExecutionPolicy Bypass -File scripts\setup_dev.ps1
+
+# 终端 1：启动后端
 powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1
+
+# 终端 2：启动前端
+powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 ```
+
+两个启动脚本都支持从任意目录执行和 `-CheckOnly` 自检；后端支持 `-NoBrowser`，前端支持 `-Port <端口>` 覆盖 Vite 默认端口。
 
 详细说明见 `docs/DEVELOPMENT_SETUP.md`。
 

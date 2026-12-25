@@ -4,7 +4,7 @@
 
 - Windows 10/11
 - Python 3.11+（当前开发机为 Python 3.14）
-- Node.js 20+（前端脚手架建立后需要）
+- Node.js 20+
 - Google Chrome 或 Microsoft Edge
 - Git
 
@@ -48,15 +48,17 @@ powershell -ExecutionPolicy Bypass -File scripts\setup_dev.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1
 ```
 
-启动后访问 `http://127.0.0.1:8765/api/health` 确认服务正常。前端尚未构建时，根路径返回 503 提示，API 文档在 `/api/docs`。
+脚本会根据自身位置定位项目根目录，因此可在任意目录执行。支持 `-CheckOnly`（只检查 `.venv` 和 `backend/run_server.py`，不启动服务）和 `-NoBrowser`（启动时不自动打开浏览器）；启动前会检查入口文件，异常退出时输出中文提示。
 
-## 5. 启动前端（M5 建立脚手架后）
+启动后访问 `http://127.0.0.1:8765/api/health` 确认服务正常。默认端口以 `.env` 的 `CMM_PORT` 为准；修改后端端口时，请同步调整 `frontend/vite.config.js` 的代理目标。API 文档在 `/api/docs`。
+
+## 5. 启动前端
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 ```
 
-Vue 开发服务器默认使用 Vite 端口并把 `/api` 代理到后端。
+脚本会检查 `frontend/package.json`、`node`、`npm` 和 `frontend/node_modules`，支持 `-CheckOnly`（只做启动前检查）和 `-Port <端口>`（覆盖 Vite 默认端口 5173）。Vue 开发服务器默认把 `/api` 代理到 `http://127.0.0.1:8765`。
 
 ## 6. 运行检查
 
@@ -70,5 +72,5 @@ powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1
 
 - **未找到 Chrome/Edge**：设置 `CMM_CHROME_PATH` 指向 `chrome.exe` 或 `msedge.exe`。
 - **登录失效**：在系统设置中打开目标站登录窗口人工完成，或临时在 `.env` 配置凭据后重启；不要把密码写入其他文件。
-- **端口占用**：修改 `.env` 的 `CMM_PORT`，并同步前端代理配置。
-- **前端尚未建立**：目前处于 M0，前端脚手架将在任务 M5-01 创建。
+- **端口占用**：修改 `.env` 的 `CMM_PORT` 并同步前端代理配置，或用 `scripts\start_frontend.ps1 -Port 5174` 临时指定前端端口。
+- **启动脚本提示未找到 `.venv` 或 `node_modules`**：先执行 `scripts\setup_dev.ps1` 完成依赖安装；可用 `-CheckOnly` 快速复核。

@@ -93,3 +93,14 @@
 - 验证命令：`npm run build`；静态检查 `frontend/dist/brand-logo.png`、`frontend/dist/index.html` 和 `rg -n "brand-logo" frontend/src frontend/index.html`。
 - 结果：Vite 生产构建成功，**1601 modules transformed**；`frontend/dist/brand-logo.png` 存在且为 **2267×854 / 53116 bytes**，`frontend/dist/index.html` 与源码均引用 `/brand-logo.png`；本机 `127.0.0.1:8765` 仍处于 LISTENING 状态。当前沙箱内 HTTP 直连请求受权限策略限制，未将 HTTP 响应作为通过证据。
 - 备注：变更仅涉及前端 Logo、静态资源和文档，未改动后端业务代码；后端 pytest 重跑在当前会话中长时间无输出并已终止，M6-01 仍需重新验证。
+
+### 2026-12-25 · M6-34 前后端开发启动脚本
+- 改动：完善 `scripts/start_backend.ps1` 与 `scripts/start_frontend.ps1`，支持任意目录定位项目、启动前检查、中文错误提示、`-CheckOnly`、后端 `-NoBrowser` 和前端 `-Port`；同步更新 README、开发环境说明与任务清单。
+- 验证命令：
+  - PowerShell AST 语法解析 `scripts/start_backend.ps1`、`scripts/start_frontend.ps1`、`scripts/setup_dev.ps1`、`scripts/run_checks.ps1`
+  - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start_backend.ps1 -CheckOnly`（项目根目录与 `C:\` 各执行一次）
+  - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start_frontend.ps1 -CheckOnly`（项目根目录与 `C:\` 各执行一次）
+  - 隔离后端启动：`CMM_PORT=8876`、临时 `CMM_DATA_DIR`、`-NoBrowser` 启动 `scripts/start_backend.ps1`；请求 `http://127.0.0.1:8876/api/health`
+  - 隔离前端启动：`scripts/start_frontend.ps1 -Port 5174`；请求 `http://127.0.0.1:5174/`
+- 结果：PowerShell AST 解析全部通过；`-CheckOnly` 全部通过；后端实际启动后 `127.0.0.1:8876` 正常监听，健康检查返回 200 且 `ok=true`；前端实际启动后 `127.0.0.1:5174` 正常监听，页面返回 200 且标题包含「归领素材雷达」；两个测试进程树均已停止，临时数据目录已清理。
+- 备注：未改动后端业务逻辑、数据库结构或凭据；现有 `127.0.0.1:8765` 后端服务与工具运行时 Node 进程未受影响。

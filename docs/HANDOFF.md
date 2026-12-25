@@ -3,9 +3,9 @@
 > 快照时间：2026-12-25
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
 > 当前分支：`main`
-> 当前基线 HEAD：`fdd99d0 feat: complete M6-32 brand and sidebar polish`
-> 当前工作区：M6-33 项目 Logo 替换、任务清单与验证记录已纳入本次提交；除本机忽略文件外无其他业务改动。
-> **当前状态：M6 仍处于集成测试与打包前阶段；M6-32、M6-33 已完成，其余 M6 任务未完成。**
+> 当前基线 HEAD：`4384dff feat: complete M6-33 project logo and status record`
+> 当前工作区：M6-34 前后端开发启动脚本已完成并记录；除本机忽略文件外无其他业务改动。
+> **当前状态：M6 仍处于集成测试与打包前阶段；M6-32、M6-33、M6-34 已完成，其余 M6 任务未完成。**
 
 ---
 
@@ -21,12 +21,13 @@
 | M3 | 本地作品库、判重与快照差异 | 24 | 0 |
 | M4 | 任务队列、日志、异常与定时调度 | 18 | 0 |
 | M5 | Vue 管理端 | 47 | 0 |
-| M6 | 集成测试、真实验收与 Windows 打包（含最终验收） | 2 | 45 |
-| **合计** |  | **167** | **45** |
+| M6 | 集成测试、真实验收与 Windows 打包（含最终验收） | 3 | 44 |
+| **合计** |  | **168** | **44** |
 
 ### 已完成提交
 
 ```text
+4384dff feat: complete M6-33 project logo and status record
 fdd99d0 feat: complete M6-32 brand and sidebar polish
 66ff87e feat: complete M5 Vue operations dashboard
 d6c94cd feat: complete M4 job queue logs and scheduler
@@ -37,7 +38,7 @@ f70ee4a feat: complete M1 backend foundation and condition management
 d4488c7 chore: initialize project governance and backend skeleton
 ```
 
-> 本次提交主题：M6-33 项目 Logo 替换与当前状态记录。
+> 本次提交主题：M6-34 前后端开发启动脚本。
 
 ---
 
@@ -124,8 +125,9 @@ frontend/
 最近可复核验证（截至 2026-12-25）：
 
 ```text
-后端：71 passed, 1 warning（2026-12-24 M6-32 历史记录；本次后端重跑出现挂起）
+后端：71 passed, 1 warning（2026-12-24 M6-32 历史记录；M6-34 未改后端业务逻辑）
 前端：npm run build 成功（2026-12-25 M6-33，1601 modules）
+M6-34：PowerShell -CheckOnly 与隔离端口实际启动冒烟通过（见 docs/VERIFICATION_LOG.md）
 ```
 
 构建结果：
@@ -196,7 +198,7 @@ bad_responses=[]
 
 当前没有真实手机号、密码、Cookie、Token 被写入源代码、README、测试、验证记录或 Git 跟踪文件。
 
-2026-12-25 检查时，本机 `127.0.0.1:8765` 仍由后端进程监听（PID 26096）；该进程和 `data/` 均为本机运行态，不进入 Git。
+2026-12-25 检查时，本机 `127.0.0.1:8765` 仍由后端进程监听（PID 26096）；该进程和 `data/` 均为本机运行态，不进入 Git。M6-34 的隔离冒烟使用端口 8876/5174、临时数据目录和独立进程树，结束后已停止并清理；现有服务与工具运行时 Node 进程未受影响。
 
 ---
 
@@ -230,13 +232,16 @@ npm run build
 # 启动本地服务（构建后打开 http://127.0.0.1:8765/）
 cd D:\Desktop\电商素材拉取项目
 powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1
+
+# 另一个终端启动前端开发服务器（默认 5173）
+powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 ```
 
 ---
 
 ## 8. M6 下一步执行顺序
 
-恢复后先读取 `TASK_CHECKLIST.md` 的 M6，再按以下顺序执行：
+M6-34 启动脚本已完成；其余 M6 待办仍以 `TASK_CHECKLIST.md` 为准。恢复后先读取 M6，再按以下顺序执行：
 
 1. **M6-01～M6-05 自动化测试与 Mock 集成**
    - 复核 pytest 全量、TestClient、Mock Crawler 成功/失败/取消路径。
