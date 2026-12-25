@@ -102,9 +102,9 @@ M6-31 后按 4 个小组复核 14 项最终验收；优先引用 M6-01～M6-31 �
 每次新开上下文时，只需把下面的编号替换为当前下一批，不要粘贴旧对话：
 
 ```text
-执行 docs/M6_EXECUTION_PLAN.md 的 B01（M6-01），只做这一批。
+执行 docs/M6_EXECUTION_PLAN.md 的 B02（M6-02），只做这一批。
 先按 AGENTS.md 读取宪法、当前任务和匹配技能，检查 git 状态。
 完成后更新 VERIFICATION_LOG、TASK_CHECKLIST、HANDOFF 并提交推送；不顺手做其他任务。
 ```
 
-当前下一批：**B01 / M6-01 后端单元测试**。
+当前下一批：**B02 / M6-02 API 冒烟测试**。

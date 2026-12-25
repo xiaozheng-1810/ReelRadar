@@ -3,10 +3,10 @@
 > 快照时间：2026-12-25
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
 > 当前分支：`main`
-> 当前 HEAD：以 `git rev-parse --short HEAD` 为准；M6-35 技能批次提交后工作区应保持干净
+> 当前 HEAD：以 `git rev-parse --short HEAD` 为准；M6-01 后端单元测试批次提交后工作区应保持干净
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
-> 当前工作区：M6-35 小批次开发技能已完成；后续开发以 `git log -1` 和 `TASK_CHECKLIST.md` 为准。
-> **当前状态：M6 仍处于集成测试与打包前阶段；M6-32、M6-33、M6-34、M6-35 已完成，其余 M6 任务未完成；下一步 B01 / M6-01。**
+> 当前工作区：M6-01 后端单元测试已完成并验证通过；后续开发以 `git log -1` 和 `TASK_CHECKLIST.md` 为准。
+> **当前状态：M6 仍处于集成测试与打包前阶段；M6-01、M6-32、M6-33、M6-34、M6-35 已完成，其余 M6 任务未完成；下一步 B02 / M6-02。**
 
 ---
 
@@ -22,14 +22,15 @@
 | M3 | 本地作品库、判重与快照差异 | 24 | 0 |
 | M4 | 任务队列、日志、异常与定时调度 | 18 | 0 |
 | M5 | Vue 管理端 | 47 | 0 |
-| M6 | 集成测试、真实验收与 Windows 打包 | 4 | 31 |
-| **阶段合计** | M0～M6 编号任务 | **169** | **31** |
+| M6 | 集成测试、真实验收与 Windows 打包 | 5 | 30 |
+| **阶段合计** | M0～M6 编号任务 | **170** | **30** |
 | 最终验收清单 | 交付前最终验收（独立于阶段任务） | 0 | 14 |
-| **总计** | 阶段任务 + 最终验收清单 | **169** | **45** |
+| **总计** | 阶段任务 + 最终验收清单 | **170** | **44** |
 
 ### 已完成提交
 
 ```text
+6d0c971 feat: add batch delivery workflow skill
 0ed7379 feat: complete M6-34 dev startup scripts
 4384dff feat: complete M6-33 project logo and status record
 fdd99d0 feat: complete M6-32 brand and sidebar polish
@@ -42,7 +43,7 @@ f70ee4a feat: complete M1 backend foundation and condition management
 d4488c7 chore: initialize project governance and backend skeleton
 ```
 
-> 本次提交主题：M6-34 前后端开发启动脚本。
+> 本次提交主题：M6-01 后端单元测试验证记录。
 
 ---
 
@@ -129,7 +130,7 @@ frontend/
 最近可复核验证（截至 2026-12-25）：
 
 ```text
-后端：71 passed, 1 warning（2026-12-24 M6-32 历史记录；M6-34 未改后端业务逻辑）
+后端：71 passed, 1 warning（2026-12-25 M6-01 逐文件 12/12 + 全量 pytest）
 前端：npm run build 成功（2026-12-25 M6-33，1601 modules）
 M6-34：PowerShell -CheckOnly 与隔离端口实际启动冒烟通过（见 docs/VERIFICATION_LOG.md）
 ```
@@ -202,7 +203,7 @@ bad_responses=[]
 
 当前没有真实手机号、密码、Cookie、Token 被写入源代码、README、测试、验证记录或 Git 跟踪文件。
 
-2026-12-25 上下文快照时，`main` 与 `origin/main` 同步，工作区在 M6-35 提交后保持干净。后端 `127.0.0.1:8765` 正在监听（PID 26096）；前端 Vite 开发服务器 `127.0.0.1:5173` 正在监听（Node PID 25844，启动包装进程 PID 16504）。上一轮启动验收已确认后端 `/api/health`、前端首页和 Vite `/api/health` 代理均返回 200。M6-34 的隔离冒烟端口 8876/5174、临时数据目录和测试进程树已停止并清理；`data/`、`.env`、`work/` 均不进入 Git。
+2026-12-25 上下文快照时，`main` 与 `origin/main` 同步，工作区在 M6-01 提交后保持干净。后端 `127.0.0.1:8765` 正在监听（PID 26096）；前端 Vite 开发服务器 `127.0.0.1:5173` 正在监听（Node PID 25844，启动包装进程 PID 16504）。上一轮启动验收已确认后端 `/api/health`、前端首页和 Vite `/api/health` 代理均返回 200。M6-34 的隔离冒烟端口 8876/5174、临时数据目录和测试进程树已停止并清理；`data/`、`.env`、`work/` 均不进入 Git。
 
 ---
 
@@ -213,7 +214,7 @@ bad_responses=[]
 3. **目标站页面可能改版**：抓取器依赖当前 DOM 选择器与 CDN 请求行为；页面变化后会触发 `PAGE_STRUCTURE_CHANGED`，需要重新结构感知和更新选择器。
 4. **目标站会话可能过期**：`data/target_session/state.json` 仅用于本机恢复；过期时在系统设置打开登录窗口，或用环境变量配置目标站凭据。
 5. **M6 打包尚未验证**：PyInstaller、Playwright 隐藏依赖、Windows 干净目录启动尚未执行。
-6. **后端 pytest 重跑挂起（2026-12-25）**：执行 `.venv\Scripts\python.exe -m pytest backend\tests -q` 后进程长时间无输出并已终止；本次 M6-33 未改动后端，M6-01 仍需重新验证。
+6. **沙箱内 TestClient 测试会挂起（2026-12-25）**：沙箱内运行 pytest 时，Windows asyncio 本地 socketpair 会在 TestClient 启动阶段阻塞；在获准的非沙箱环境重跑后 B01 全部通过。后续遇到相同堆栈应在非沙箱环境复验。
 
 ---
 
@@ -245,10 +246,10 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 
 ## 8. M6 下一步执行顺序
 
-M6-34 启动脚本已完成；其余 M6 待办仍以 `TASK_CHECKLIST.md` 为准。恢复后先读取 M6，再按以下顺序执行：
+M6-01 与 M6-32～M6-35 已完成；其余 M6 待办仍以 `TASK_CHECKLIST.md` 为准。恢复后先读取 M6，再按以下顺序执行：
 
-1. **M6-01～M6-05 自动化测试与 Mock 集成**
-   - 复核 pytest 全量、TestClient、Mock Crawler 成功/失败/取消路径。
+1. **M6-02～M6-05 自动化测试与 Mock 集成（M6-01 已完成）**
+   - 执行 API 冒烟、TestClient 权限边界与 Mock Crawler 成功/失败/取消路径。
    - 复核干净安装后的前端构建。
 2. **M6-06～M6-12 真实受控验收**
    - 复核登录、结构感知、单条件前 10 条、文件保存、二次抓取差异、删除保护、风控停止。
@@ -272,11 +273,11 @@ M6-34 启动脚本已完成；其余 M6 待办仍以 `TASK_CHECKLIST.md` 为准�
 
 ## 9. M6 未完成任务清单（上下文压缩快照）
 
-> 当前 M6 编号任务共 35 项：已完成 4 项（M6-32、M6-33、M6-34、M6-35），未完成 31 项；最终验收清单另 14 项未完成。以下清单与 `TASK_CHECKLIST.md` 一致，不能提前勾选。
+> 当前 M6 编号任务共 35 项：已完成 5 项（M6-01、M6-32、M6-33、M6-34、M6-35），未完成 30 项；最终验收清单另 14 项未完成。以下清单与 `TASK_CHECKLIST.md` 一致，不能提前勾选。
 
 ### 9.1 自动化测试与本地冒烟
 
-- [ ] **M6-01 后端单元测试**：认证、条件指纹、判重、哈希复用、快照差异、删除保护、调度、设置校验全部通过。
+- [x] **M6-01 后端单元测试**：认证、条件指纹、判重、哈希复用、快照差异、删除保护、调度、设置校验全部通过。
 - [ ] **M6-02 API 冒烟测试**：使用 FastAPI TestClient 覆盖完整 CRUD 和权限边界。
 - [ ] **M6-03 Mock 抓取集成测试**：通过注入 Mock Crawler 完成一次成功任务、一次风控失败、一次页面改版失败、一次取消。
 - [ ] **M6-04 前端构建测试**：干净安装后 `npm ci && npm run build` 成功。
@@ -322,7 +323,7 @@ M6-34 启动脚本已完成；其余 M6 待办仍以 `TASK_CHECKLIST.md` 为准�
 
 ### 9.6 恢复顺序与已知阻塞
 
-1. 先重新执行 `powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1`，完成 M6-01～M6-05；后端 pytest 曾在当前环境挂起并终止，未获得新的全量通过证据前 M6-01 保持未完成。
+1. 先执行 B02 / M6-02 API 冒烟测试，再完成 M6-03～M6-05；M6-01 已于 2026-12-25 验证通过（逐文件 12/12，全量 71 passed）。
 2. 再做 M6-06～M6-12 真实页面受控验收；目标站会话位于本机 `data/target_session/state.json`，可能过期且不得进入 Git。
 3. 完成 M6-13～M6-17 安全、权限、脱敏和交付数据清理。
 4. 按 M6-18～M6-24 编写 `desktop.spec`、构建 onedir，并在无源码目录验证 exe。

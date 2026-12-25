@@ -109,3 +109,11 @@
 - 验证命令：`.venv\Scripts\python.exe C:\Users\GLYL\.codex\skills\.system\skill-creator\scripts\quick_validate.py skills\cmm-batch-delivery`；检查技能索引与任务清单。
 - 结果：校验器输出 `Skill is valid!`；技能目录包含 `SKILL.md` 与 `agents/openai.yaml`，索引已同步。
 - 备注：技能用于后续 M6 小批次推进，下一批执行 B01 / M6-01。
+
+### 2026-12-25 · M6-01 后端单元测试
+- 改动：无业务代码改动；按 B01 先逐个运行全部 12 个后端测试文件，再运行全量 pytest；测试会话使用临时数据目录并关闭浏览器与调度。
+- 验证命令：
+  - `.venv\Scripts\python.exe -m pytest backend\tests\<file>.py -q`（逐个运行 12 个 `test_*.py`，单文件上限 120 秒）
+  - `.venv\Scripts\python.exe -m pytest backend\tests -q`（全量上限 300 秒）
+- 结果：12/12 测试文件退出码 0，共 **71 passed**；全量 pytest 退出码 0，**71 passed, 1 warning in 5.96s**；唯一警告为 Starlette TestClient 对 httpx 的弃用提示。
+- 备注：首次在沙箱内运行时，`test_auth.py` 在 TestClient 启动阶段触发 120 秒超时；`faulthandler` 堆栈显示停在 Windows asyncio 的本地 socketpair `socket.accept()`，与认证逻辑无关。在获准的非沙箱环境重跑后逐文件和全量均通过；未访问真实目标站，也未写入正式 `data/`。
