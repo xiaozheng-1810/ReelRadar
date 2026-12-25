@@ -153,3 +153,10 @@
 - 验证命令：`$env:PYTHONIOENCODING='utf-8'; .venv\Scripts\python.exe work\m6_05_smoke.py`（上限 240 秒）
 - 结果：`smoke_ok=true`、`errors=[]`、`bad_responses=[]`，退出码 0。流程：打开构建后页面→注册（`m6_smoke_operator`）→退出→用注册账号登录→新建条件「M6冒烟-食品饮料近7天」→工作台显示该条件；6 条主路由（conditions/ranking/jobs/library/schedules/settings）无横向溢出；`/api/health` 返回 `frontend_built=true`，静态 index JS 返回 200（122229 字节）。
 - 备注：测试数据目录位于 `%TEMP%\cmm_m6_05_smoke_20261225`，正式 `data/` 文件的 mtime/size 校验无变化；结束后隔离后端进程已退出（8891 不再监听），临时数据目录已删除；既有 8765 后端仍在监听。截图保存于被 Git 忽略的 `work/m6_05_*.png`。
+
+
+### 2026-12-25 · M6-06 登录验收
+- 改动：无业务代码改动；新增被 Git 忽略的 `work/b06_login.py` 登录验收脚本与 `work/b06_login_result.json` 结果。
+- 验证命令：`$env:PYTHONIOENCODING='utf-8'; .venv\Scripts\python.exe work\b06_login.py`（上限 300 秒，后台任务）
+- 结果：返回 `status=logged_in`、`message=目标站点登录成功`；会话文件 `data/target_session/state.json` 存在、23247 字节、mtime 在本次运行后更新；`git check-ignore` 确认该文件由 `.gitignore` 的 `target_session/` 规则忽略；状态接口 `status=logged_in`、`has_state=true`、`login_window_running=false`、`credentials_configured=false`。
+- 备注：用户此前已在外部 Chrome 登录目标站；应用按 B06 打开可见登录窗口，复用本机会话校验目标素材页并保存，只执行一次、未重试。未输出或写入账号密码、Cookie、Token 或完整 storage_state；工作区仅文档变更。

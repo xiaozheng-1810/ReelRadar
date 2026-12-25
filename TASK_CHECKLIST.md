@@ -292,7 +292,7 @@
 
 ### 6.2 真实页面受控验收
 
-- [ ] **M6-06 登录验收**：完成一次真实目标站登录并保存本机会话。
+- [x] **M6-06 登录验收**：完成一次真实目标站登录并保存本机会话。验证（2026-12-25）：通过应用登录窗口 `run_interactive_login(timeout_seconds=300, headless=False)` 打开可见 Chrome，用户已在外部 Chrome 登录目标站并确认；应用自动校验目标素材页后保存会话，返回 `status=logged_in`、`message=目标站点登录成功`；`data/target_session/state.json` 存在、23247 字节、mtime 已更新，且被 .gitignore 忽略；状态接口 `status=logged_in`、`has_state=true`、`login_window_running=false`。只执行一次，无重试；未记录/泄露账号密码或 Cookie。
 - [ ] **M6-07 结构感知验收**：刷新结构并核对已支持/待适配字段清单。
 - [ ] **M6-08 单条件抓取验收**：创建一个有结果的真实条件，抓取前 10 条。
 - [ ] **M6-09 文件验收**：确认 10 条中成功下载的 MP4 可播放、封面可显示、大小与哈希入库；失败项有中文原因。
