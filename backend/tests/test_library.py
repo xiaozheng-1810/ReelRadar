@@ -97,6 +97,8 @@ def test_two_snapshots_produce_new_retained_dropped_and_rank_changes(db_session)
     assert second.summary["moved_down"] == 1
     assert second.summary["top_n"] == 3
     assert second.summary["previous_snapshot_id"] == first.id
+    assert second.summary["search_response_count"] == 1
+    assert first.summary["search_response_count"] == 1
     assert db_session.scalar(select(func.count(Video.id))) == 4
     assert db_session.scalar(select(func.count(MetricHistory.id))) == 6
 

@@ -348,6 +348,7 @@ def persist_crawl_result(db: Session, condition_id: int, job: CrawlJob, result: 
         "cover_failed": cover_failed,
         "previous_snapshot_id": previous.id if previous else None,
         "total_results": snapshot.total_results,
+        "search_response_count": int(result.get("search_response_count") or 0),
     }
     job.downloaded_items = video_ok
     job.total_items = len(items[:10])
