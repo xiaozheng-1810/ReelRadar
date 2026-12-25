@@ -58,7 +58,9 @@ onBeforeUnmount(() => { if (timer) window.clearInterval(timer) })
     <div v-if="mobileOpen" style="position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:25" @click="closeMobile" />
     <aside class="sidebar" :class="{ 'is-open': mobileOpen }">
       <div class="brand">
-        <div class="brand-mark">雷</div>
+        <div class="brand-logo-card">
+          <img class="brand-logo" src="/brand-logo.png" alt="R&L Medical 归领医疗" />
+        </div>
         <div class="grow">
           <div class="brand-name">归领素材雷达</div>
           <div class="brand-sub">直播引流素材库</div>

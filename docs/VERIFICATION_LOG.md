@@ -87,3 +87,9 @@
 - 验证命令：`npm run build`；`.venv\Scripts\python.exe -m pytest backend\tests -q`；检查运行中首页 `http://127.0.0.1:8765/`。
 - 结果：Vite 构建成功（1600 modules），`frontend/dist` 构建产物包含「归领素材雷达」且不包含 `sidebar-close`；后端 **71 passed**（仅 Starlette TestClient 弃用警告）；运行中首页返回 HTTP 200，标题品牌检查通过。
 - 备注：变更未涉及抓取逻辑、数据库结构或凭据；本机 `data/` 与运行会话仍保持忽略状态。
+
+### 2026-12-25 · M6-33 项目 Logo 替换
+- 改动：新增 `frontend/public/brand-logo.png`（R&L Medical / 归领医疗 Logo，2267×854，53116 bytes）；`AppLayout.vue` 与 `LoginView.vue` 用本地 Logo 卡片替换原“雷”品牌标识；`index.html` 增加 favicon 引用；`styles.css` 适配侧边栏与登录页 Logo 尺寸。
+- 验证命令：`npm run build`；静态检查 `frontend/dist/brand-logo.png`、`frontend/dist/index.html` 和 `rg -n "brand-logo" frontend/src frontend/index.html`。
+- 结果：Vite 生产构建成功，**1601 modules transformed**；`frontend/dist/brand-logo.png` 存在且为 **2267×854 / 53116 bytes**，`frontend/dist/index.html` 与源码均引用 `/brand-logo.png`；本机 `127.0.0.1:8765` 仍处于 LISTENING 状态。当前沙箱内 HTTP 直连请求受权限策略限制，未将 HTTP 响应作为通过证据。
+- 备注：变更仅涉及前端 Logo、静态资源和文档，未改动后端业务代码；后端 pytest 重跑在当前会话中长时间无输出并已终止，M6-01 仍需重新验证。

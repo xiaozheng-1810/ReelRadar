@@ -1,11 +1,11 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-24  
-> 项目根目录：`D:\Desktop\电商素材拉取项目`  
-> 当前分支：`main`  
-> 当前 HEAD：`66ff87e feat: complete M5 Vue operations dashboard`  
-> 当前工作区：Git 跟踪文件干净，仅有被 `.gitignore` 忽略的本机运行数据、依赖、构建产物和 `work/` 中间文件。  
-> **当前指令：M6 暂停，尚未开始 M6 的打包/发布修改。**
+> 快照时间：2026-12-25
+> 项目根目录：`D:\Desktop\电商素材拉取项目`
+> 当前分支：`main`
+> 当前基线 HEAD：`fdd99d0 feat: complete M6-32 brand and sidebar polish`
+> 当前工作区：M6-33 项目 Logo 替换、任务清单与验证记录已纳入本次提交；除本机忽略文件外无其他业务改动。
+> **当前状态：M6 仍处于集成测试与打包前阶段；M6-32、M6-33 已完成，其余 M6 任务未完成。**
 
 ---
 
@@ -21,12 +21,13 @@
 | M3 | 本地作品库、判重与快照差异 | 24 | 0 |
 | M4 | 任务队列、日志、异常与定时调度 | 18 | 0 |
 | M5 | Vue 管理端 | 47 | 0 |
-| M6 | 集成测试、真实验收与 Windows 打包 | 0 | 45 |
-| **合计** |  | **165** | **45** |
+| M6 | 集成测试、真实验收与 Windows 打包（含最终验收） | 2 | 45 |
+| **合计** |  | **167** | **45** |
 
 ### 已完成提交
 
 ```text
+fdd99d0 feat: complete M6-32 brand and sidebar polish
 66ff87e feat: complete M5 Vue operations dashboard
 d6c94cd feat: complete M4 job queue logs and scheduler
 f8daa1d feat: complete M3 local library dedup and snapshot diff
@@ -35,6 +36,8 @@ f70ee4a feat: complete M1 backend foundation and condition management
 637102b chore: complete pre-development preparation
 d4488c7 chore: initialize project governance and backend skeleton
 ```
+
+> 本次提交主题：M6-33 项目 Logo 替换与当前状态记录。
 
 ---
 
@@ -106,6 +109,7 @@ frontend/
 │     ├─ SchedulesView.vue
 │     ├─ SettingsView.vue
 │     └─ NotFoundView.vue
+├─ public/brand-logo.png        # 品牌 Logo 资源（M6-33）
 ├─ package.json
 ├─ package-lock.json
 └─ vite.config.js
@@ -117,16 +121,16 @@ frontend/
 
 ### 自动门禁
 
-最近一次完整门禁：
+最近可复核验证（截至 2026-12-25）：
 
 ```text
-后端：71 passed, 1 warning
-前端：npm run build 成功
+后端：71 passed, 1 warning（2026-12-24 M6-32 历史记录；本次后端重跑出现挂起）
+前端：npm run build 成功（2026-12-25 M6-33，1601 modules）
 ```
 
 构建结果：
 
-- Vite 构建 1600 个模块。
+- Vite 构建 1601 个模块（M6-33）。
 - `frontend/dist` 无 `.map` 文件。
 - 前端依赖安装 0 个漏洞。
 - 图标依赖 `lucide-vue-next@0.468.0` 有弃用提示，但当前构建和运行正常。
@@ -192,6 +196,8 @@ bad_responses=[]
 
 当前没有真实手机号、密码、Cookie、Token 被写入源代码、README、测试、验证记录或 Git 跟踪文件。
 
+2026-12-25 检查时，本机 `127.0.0.1:8765` 仍由后端进程监听（PID 26096）；该进程和 `data/` 均为本机运行态，不进入 Git。
+
 ---
 
 ## 6. 已知警告与风险
@@ -201,6 +207,7 @@ bad_responses=[]
 3. **目标站页面可能改版**：抓取器依赖当前 DOM 选择器与 CDN 请求行为；页面变化后会触发 `PAGE_STRUCTURE_CHANGED`，需要重新结构感知和更新选择器。
 4. **目标站会话可能过期**：`data/target_session/state.json` 仅用于本机恢复；过期时在系统设置打开登录窗口，或用环境变量配置目标站凭据。
 5. **M6 打包尚未验证**：PyInstaller、Playwright 隐藏依赖、Windows 干净目录启动尚未执行。
+6. **后端 pytest 重跑挂起（2026-12-25）**：执行 `.venv\Scripts\python.exe -m pytest backend\tests -q` 后进程长时间无输出并已终止；本次 M6-33 未改动后端，M6-01 仍需重新验证。
 
 ---
 
@@ -250,4 +257,4 @@ powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1
    - 扩写 README、安装/使用/配置/打包/风控/合规说明。
    - 清理交付目录，记录测试报告与最终交付路径。
 
-完成标准：**M6 全部 45 项勾选，`TASK_CHECKLIST.md` 达到 210/210，exe 在干净目录可启动，凭据扫描为 0 命中。**
+完成标准：**M6 剩余 45 项全部勾选，`TASK_CHECKLIST.md` 达到 212/212，exe 在干净目录可启动，凭据扫描为 0 命中。**

@@ -48,7 +48,9 @@ function switchMode(value) {
   <div class="login-page">
     <section class="login-brand">
       <div class="login-logo">
-        <div class="brand-mark">雷</div>
+        <div class="brand-logo-card">
+          <img class="brand-logo" src="/brand-logo.png" alt="R&L Medical 归领医疗" />
+        </div>
         <div>
           <div class="brand-name">归领素材雷达</div>
           <div class="brand-sub">蝉妈妈直播引流素材库</div>
