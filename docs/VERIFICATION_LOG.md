@@ -196,3 +196,13 @@
   - 数据：10 个 Video 记录、24 个 VideoFile 行（video downloaded 12 行含旧 non-current 2 条、cover downloaded 12 行）；4 个路径为哈希复用共用（旧 non-current + 新 current），磁盘 20 个不同文件；video 总大小 597,749,977 字节、cover 399,933 字节（按 VideoFile 行）；媒体目录实际占用约 437,977,720 字节。无 `unknown_` 回退 ID、无 `deleted_at`、无重复视频记录。
   - 规则：任务 1 finished 09:32:57.558，任务 2 started 09:32:59.308（无重叠）；job2 拟人等待日志 9 条：7.8/5.5/8.9/10.7/5.4/7.1/7.8/6.8/8.6 秒，均在 5–12 秒；无 risk_detected、无 error_code。`_incoming` 目录已清空。
 - 备注：`run_score` 多数为 0.0 是页面显示值（raw `run_score_text='0'`），不是解析失败；前 2 条 `run_score_text` 分别为 87、0，第 8 条为 3。结果文件 `work/b08_real_crawl_result.json`、`work/b08_stage1_result.json`（Git 忽略）。`ranked_preview` 字段为空因脚本读取位置不对（video 信息在 `item.video`），实际用 `work/b08_ranked.py` 从 `snapshot_to_dict` 复核到 10 条标题/分数/`has_video=True`/`has_cover=True`。**未开始 B09 文件验收、未开始 B10 二次抓取**。
+
+
+### 2026-12-25 · M6-09 文件验收
+- 改动：无业务代码改动；只读检查 B08 产出（未再次抓取）。验收脚本位于被 Git 忽略的 `work/b09_*.py`。
+- 验证命令/结果：
+  - `work/b09_file_check2.py`：10/10 当前视频与 10/10 当前封面 `status=downloaded`、磁盘存在、`size_bytes` 与磁盘大小一致、流式 SHA-256 与库中 64 位哈希一致；10 个 MP4 顶层 box 均为 `ftyp`+`moov`+`mdat`（部分含 `free`）；视频合计 **437,647,831 字节**、封面 **329,889 字节**；`ALL_VIDEO_OK=True ALL_COVER_OK=True ALL_OK=True`。第一次用“仅读头尾 1MB 查 mdat”的临时检查误报 mdat 缺失，改为按 MP4 box 结构遍历后确认存在（不是文件问题）。
+  - `work/b09_playback.py`（Chrome headless + 构建后同源页面，经 `/api/media/{id}/video?token=` 实际播放、经 `/api/media/{id}/cover?token=` 加载）：**OK_VIDEOS 10/10、OK_COVERS 10/10**；视频 `readyState=4`、`canplay`、`currentTime≈3s`、canvas 抽样像素非零（1920 点中 1914–1920 非零）、时长 26.749–267.772 秒、分辨率 720×1280 或 1080×1920；封面 naturalWidth 360、naturalHeight 640（个别 639）、抽样像素非零。
+  - `work/b09_api_detail.py`：`GET /api/videos` 10 条 + `GET /api/videos/{id}` 都有 `files.video/cover` 的 status/size_bytes/sha256/error 字段；10 条均 downloaded，`failed_items=[]`。
+- 失败项：本次 B08 全部成功（`video_failed=0`、`cover_failed=0`），无真实失败项可核对；失败中文原因路径由已有单元测试覆盖：`backend/tests/test_library.py::test_hash_duplicate_reuses_file_and_failed_download_keeps_current`（`archive_file` 写 `error_message`）与 `backend/tests/test_crawler.py`（下载失败/文件头校验错误文案）。全量后端 83 passed（本次未改代码，沿用 B08 验证）。
+- 备注：媒体位于 `data/media/{1..10}/`，任何文件未改动、未删除；`data/media/_incoming` 为空。B09 未调用抓取接口。
