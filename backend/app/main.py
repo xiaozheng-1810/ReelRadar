@@ -49,7 +49,7 @@ async def lifespan(_app: FastAPI):
             scheduler_service.stop()
 
 
-app = FastAPI(title="蝉妈妈直播引流素材库", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="归领素材雷达", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 app.add_middleware(
     CORSMiddleware,

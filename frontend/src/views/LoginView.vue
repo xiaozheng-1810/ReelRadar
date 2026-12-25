@@ -11,7 +11,7 @@ const loading = ref(false)
 const errorText = ref('')
 const form = ref({ username: '', password: '', display_name: '' })
 
-const title = computed(() => mode.value === 'login' ? '登录素材雷达' : '创建运营账号')
+const title = computed(() => mode.value === 'login' ? '登录归领素材雷达' : '创建运营账号')
 const subtitle = computed(() => mode.value === 'login'
   ? '登录后管理筛选条件、抓取任务和本地素材库。'
   : '注册后即可使用共享作品库，适合电商团队本地协作。')
@@ -50,7 +50,7 @@ function switchMode(value) {
       <div class="login-logo">
         <div class="brand-mark">雷</div>
         <div>
-          <div class="brand-name">素材雷达</div>
+          <div class="brand-name">归领素材雷达</div>
           <div class="brand-sub">蝉妈妈直播引流素材库</div>
         </div>
       </div>

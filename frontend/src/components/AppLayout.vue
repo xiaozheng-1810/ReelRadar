@@ -6,7 +6,7 @@ import { api } from '../api'
 import { targetMeta } from '../format'
 import {
   CalendarClock, CircleHelp, Filter, LayoutDashboard, Library, ListChecks,
-  LogOut, Menu, Settings, Trash2, TrendingUp, X,
+  LogOut, Menu, Settings, Trash2, TrendingUp,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -27,7 +27,7 @@ const navItems = [
 ]
 
 const targetInfo = computed(() => targetMeta(target.value.status))
-const pageTitle = computed(() => route.meta.title || '素材雷达')
+const pageTitle = computed(() => route.meta.title || '归领素材雷达')
 const userInitial = computed(() => (auth.user?.display_name || auth.user?.username || 'U').slice(0, 1).toUpperCase())
 
 async function loadTarget() {
@@ -60,10 +60,9 @@ onBeforeUnmount(() => { if (timer) window.clearInterval(timer) })
       <div class="brand">
         <div class="brand-mark">雷</div>
         <div class="grow">
-          <div class="brand-name">素材雷达</div>
+          <div class="brand-name">归领素材雷达</div>
           <div class="brand-sub">直播引流素材库</div>
         </div>
-        <button class="icon-button sidebar-close" style="color:#aaa" @click="closeMobile"><X :size="18" /></button>
       </div>
       <nav class="nav">
         <div class="nav-label">运营工作台</div>

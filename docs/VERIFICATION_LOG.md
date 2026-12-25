@@ -81,3 +81,9 @@
   - `.venv\Scripts\python.exe work\m5_smoke.py`（临时数据目录 + Mock 快照）
 - 结果：`npm install` 退出码 0、0 个漏洞（图标包有弃用提示但不影响构建）；`npm run build` 退出码 0，Vite 构建 1600 个模块，`dist` 无 `.map` 文件；完整门禁 **71 backend passed + frontend build passed**；浏览器冒烟 `smoke_ok=true`、`errors=[]`、`bad_responses=[]`，完成注册→创建条件→Mock 快照→工作台→榜单详情→作品库删除→回收站恢复→任务→新建定时任务→保存设置；1366×768、1440×900、1920×1080 × 8 条主路由均无横向溢出。
 - 备注：冒烟截图保存在被 Git 忽略的 `work/m5_*.png`；真实目标站未在 M5 中访问。M5 全部 47 项已勾选。
+
+### 2026-12-24 · M6-32 品牌与侧边栏微调
+- 改动：移除 `AppLayout.vue` 侧边栏顶部关闭“×”按钮及未使用的 `X` 图标导入；将 AppLayout、LoginView、页面标题和 FastAPI 应用标题统一改为「归领素材雷达」。
+- 验证命令：`npm run build`；`.venv\Scripts\python.exe -m pytest backend\tests -q`；检查运行中首页 `http://127.0.0.1:8765/`。
+- 结果：Vite 构建成功（1600 modules），`frontend/dist` 构建产物包含「归领素材雷达」且不包含 `sidebar-close`；后端 **71 passed**（仅 Starlette TestClient 弃用警告）；运行中首页返回 HTTP 200，标题品牌检查通过。
+- 备注：变更未涉及抓取逻辑、数据库结构或凭据；本机 `data/` 与运行会话仍保持忽略状态。
