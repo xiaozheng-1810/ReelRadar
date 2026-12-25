@@ -168,3 +168,11 @@
 - 修复（`backend/app/services/target_login.py`）：新增 `_is_guest_page`（页面含“注册/登录”或 `.btn-login` 存在）；`_verify_target` 增加 URL 含 `/login`、页面含“注册/登录/密码登录/短信登录/注册”文本、以及搜索响应 `180200/权限不足` 的拒绝条件；`run_interactive_login` 打开目标页发现游客态时点击登录入口进入 `/login` 等待用户在可见窗口人工登录，登录后重新加载目标页并清空旧搜索信号，若仍权限不足则返回 `login_failed` 且**不保存** `state.json`。新增响应观察器 `_observe_search_response`。
 - 测试：`backend/tests/test_target_login.py` 新增 2 项回归（游客页不判已登录且会重新打开登录入口；登录后仍权限不足不保存会话）。命令：`.venv\Scripts\python.exe -m pytest backend\tests\test_target_login.py -q` → **4 passed, 1 warning**；`.venv\Scripts\python.exe -m pytest backend\tests -q` → **83 passed, 1 warning in 7.82s**，退出码 0。
 - 备注：一次调试运行曾因 `timeout_seconds=0` 被 `or` 回退为 240 秒默认值挂起，已终止测试进程并改用 `CMM_TARGET_LOGIN_TIMEOUT=0` 环境变量，随后测试通过。未访问真实目标站做任何重试；只读诊断两次（一次加载页面、一次点击游客登录按钮确认跳转 `/login`）。没有输出 Cookie/Token/密码。下一步需重启后端加载修复后，再由用户在实际打开的可见登录窗口完成登录。
+
+
+### 2026-12-25 · M6-06 登录验收（真实登录通过）与 B07 重试
+- 修复：提交 `214f414` 修复登录校验（游客页/登录页/权限不足均不判已登录）；重启 8765 后端加载新代码（新 PID，健康检查 ok）。
+- 验证命令：`$env:PYTHONIOENCODING='utf-8'; .venv\Scripts\python.exe work\b06_login.py`（可见登录窗口，上限 300 秒）。用户在窗口内于官方 `/login` 页面完成登录后返回 `status=logged_in`，会话文件 24732 字节（mtime 更新）。
+- 只读复核（`work/b07_diag.py`，一次页面加载）：最终 URL `/case/liveDrainageSearch/`；`card_item_count=48`；`search_responses=[{"status":200,"code":0,"msg":"success"}]`；`login_words=[]`；会话 cookie 名单含 `MTL-TOKEN`（不输出值）。
+- 结果：B06 / M6-06 真正通过（旧游客态误判已更正）。
+- 下一步：重做 B07 / M6-07 一次真实结构感知探测。
