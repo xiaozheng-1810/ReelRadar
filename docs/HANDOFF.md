@@ -3,20 +3,20 @@
 > 快照时间：2026-12-25
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
 > 当前分支：`main`
-> 当前 HEAD：以 `git log -1` 为准；最近批次为 c331a92 测试基线 + 本轮 M6-02 / M6-03 提交
+> 当前 HEAD：以 `git log -1` 为准；最近批次为 c331a92 测试基线 + 本轮 M6-02 / M6-03 / M6-04 提交
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
-> 当前工作区：B03 / M6-03 Mock 抓取集成测试已完成并验证通过（新增 `backend/tests/test_mock_crawl_integration.py`，全量 81 passed）。
-> **当前状态：M6 仍处于集成测试与打包前阶段；M6-01、M6-02、M6-03、M6-32、M6-33、M6-34、M6-35 已完成，其余 M6 任务未完成；下一步 B04 / M6-04。**
+> 当前工作区：B04 / M6-04 前端构建测试已完成并验证通过（npm ci → build 退出码 0，dist 25 文件、无 .map）；Vite 开发服务器已停止（需重新启动用 `scripts/start_frontend.ps1`）。
+> **当前状态：M6 仍处于集成测试与打包前阶段；M6-01、M6-02、M6-03、M6-04、M6-32、M6-33、M6-34、M6-35 已完成，其余 M6 任务未完成；下一步 B05 / M6-05。**
 
 ### 最新批次交接（2026-12-25）
 ```text
-批次：B03 / M6-03
+批次：B04 / M6-04
 结果：通过
-改动：新增 backend/tests/test_mock_crawl_integration.py（成功/风控/改版/取消 4 场景）；更新 TASK_CHECKLIST / VERIFICATION_LOG / HANDOFF
-验证：pytest backend/tests/test_mock_crawl_integration.py -q → 4 passed；pytest backend/tests -q → 81 passed, 1 warning
-证据：退出码 0；81 passed, 1 warning in 9.72s；未访问真实目标站、未写入正式 data/
-下一批：B04 / M6-04 前端构建测试
-风险/需要用户：无
+改动：无源码改动；更新 TASK_CHECKLIST / VERIFICATION_LOG / HANDOFF
+验证：frontend → npm.cmd ci（退出码 0，37 packages，0 vulnerabilities）；npm.cmd run build（退出码 0，built in 2.10s）
+证据：dist 25 个文件、.map 数量 0、index.html 与 brand-logo.png 存在；锁文件未变化；工作区干净
+下一批：B05 / M6-05 本地服务冒烟
+风险/需要用户：无（首次 npm ci 因 Vite 开发服务器占用 rollup 模块报 EPERM，已停止该 5173 开发服务器进程树后重试成功；后端 8765 仍在监听）
 ```
 
 ---

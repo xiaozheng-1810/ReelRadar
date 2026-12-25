@@ -139,3 +139,11 @@
   - `.venv\Scripts\python.exe -m pytest backend\tests -q`（上限 300 秒）
 - 结果：Mock 集成 **4 passed, 1 warning in 0.92s**；全量 **81 passed, 1 warning in 9.72s**，退出码 0。
 - 备注：每场景断言 Mock 只被调用一次、`cleanup_incoming` 被调用且无后续自动请求；风控场景断言无快照/无新任务、未确认重试返回 409；取消场景无快照且不写 ErrorLog。测试全程使用临时数据目录，未访问真实目标站。首次运行两处失败来自测试写法：`CrawlCancelled()` 不接受位置参数、成功日志文本在 `stage` 字段而非日志消息，已修正测试；另有调试脚本 `work/dbg_mock.py`、`work/dbg_cancel.py`、`work/probe_public_routes.py`、`work/check_protected_coverage.py` 位于被 Git 忽略的 `work/`。
+
+### 2026-12-25 · M6-04 前端构建测试
+- 改动：无源码改动；执行干净安装和生产构建。首次 `npm ci` 因既有 Vite 开发服务器（PID 25844，由 `scripts/start_frontend.ps1` 启动）占用 `node_modules/@rollup/rollup-win32-x64-msvc/rollup.win32-x64-msvc.node` 报 EPERM；停止该开发服务器进程树（PID 16504 包装进程、24340/25756/25844）后重试成功；未升级依赖，锁文件未变化。
+- 验证命令：
+  - `cd frontend; npm.cmd ci`（上限 300 秒）
+  - `cd frontend; npm.cmd run build`（上限 300 秒）
+- 结果：`npm ci` 退出码 0，**added 37 packages, 0 vulnerabilities**（仅 lucide-vue-next 弃用提示）；`npm run build` 退出码 0，**✓ built in 2.10s**；`frontend/dist` 25 个文件，`.map` 数量为 0，`index.html` 与 `brand-logo.png` 存在。
+- 备注：本机 PowerShell 默认禁止运行 `npm.ps1`，故使用 `npm.cmd`；Vite 开发服务器已停止（5173 不再监听），后端 8765 仍在监听；工作区干净。B05 使用隔离端口自启服务。
