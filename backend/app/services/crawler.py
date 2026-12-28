@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import shutil
@@ -12,7 +13,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
-from ..config import settings
+from ..config import mock_crawl_enabled, settings
 from ..utils import canonical_json, iso_utc, parse_count, sha256_bytes, sha256_text, utcnow
 from .filters import POPOVER_FILTERS
 
@@ -442,6 +443,8 @@ class TargetCrawler:
             return ""
 
     def probe_schema(self) -> dict[str, Any]:
+        if mock_crawl_enabled():
+            raise RiskControl("当前处于本地 Mock 演示模式，不会探测真实目标站或自动重试。关闭 Mock 模式并人工确认后再刷新结构感知。")
         playwright = browser = None
         try:
             playwright, browser = self._launch(headless=True)
@@ -910,6 +913,8 @@ class TargetCrawler:
         def progress(value: int, stage: str) -> None:
             if progress_callback:
                 progress_callback(value, stage)
+        if mock_crawl_enabled():
+            return self._crawl_mock(filters, cancel_event=cancel_event, progress=progress)
         playwright = browser = None
         try:
             if not settings.target_state_path.exists():
@@ -960,3 +965,69 @@ class TargetCrawler:
                 shutil.rmtree(self.incoming_dir, ignore_errors=True)
         except Exception:
             pass
+
+    def _crawl_mock(self, filters: dict[str, Any], *, cancel_event: threading.Event | None, progress: Callable[[int, str], None]) -> dict[str, Any]:
+        """Build local test data only; this branch never launches a browser or opens a network connection."""
+        if cancel_event and cancel_event.is_set():
+            raise CrawlCancelled()
+        mock_dir = Path(os.getenv("CMM_MOCK_MEDIA_DIR") or str(settings.data_dir / "mock_media"))
+        video_path = mock_dir / "mock_video.mp4"
+        cover_path = mock_dir / "mock_cover.png"
+        if not video_path.is_file() or not cover_path.is_file():
+            raise CrawlError("Mock 素材不存在。请将 mock_video.mp4 和 mock_cover.png 放入 CMM_MOCK_MEDIA_DIR（默认数据目录下的 mock_media）后重试。")
+        progress(15, "本地 Mock：准备测试素材")
+        video_bytes = video_path.read_bytes()
+        cover_bytes = cover_path.read_bytes()
+        if cancel_event and cancel_event.is_set():
+            raise CrawlCancelled()
+        video_sha = sha256_bytes(video_bytes)
+        cover_sha = sha256_bytes(cover_bytes)
+
+        items: list[dict[str, Any]] = []
+        stamp = utcnow().strftime("%Y%m%d%H%M%S%f")
+        for index in range(max(1, min(3, int(self.options.top_n)))):
+            if cancel_event and cancel_event.is_set():
+                raise CrawlCancelled()
+            progress(30 + index * 20, f"本地 Mock：生成第 {index + 1} 条测试素材")
+            video_id = f"mock-local-{stamp}-{index + 1}"
+            incoming = self.incoming_dir / f"item_{index + 1}"
+            incoming.mkdir(parents=True, exist_ok=True)
+            video_copy = incoming / "mock_video.mp4"
+            cover_copy = incoming / "mock_cover.png"
+            if self.options.download_video:
+                video_copy.write_bytes(video_bytes)
+            if self.options.download_cover:
+                cover_copy.write_bytes(cover_bytes)
+            items.append(
+                {
+                    "rank": index + 1,
+                    "platform": "douyin",
+                    "platform_video_id": video_id,
+                    "title": f"本地 Mock 素材 {index + 1}（非平台数据）",
+                    "author_name": "本地 Mock 测试",
+                    "author_url": "",
+                    "author_avatar_url": "",
+                    "followers_text": "Mock",
+                    "followers_value": 100 + index,
+                    "run_score": 80 - index,
+                    "delivery_days": 1,
+                    "delivery_period": "本地测试",
+                    "like_count": 10 + index,
+                    "comment_count": 2,
+                    "share_count": 1,
+                    "like_text": str(10 + index),
+                    "comment_text": "2",
+                    "share_text": "1",
+                    "cover_url": "",
+                    "source_url": "",
+                    "publish_date": "",
+                    "duration_seconds": 3,
+                    "raw": {"mock": True},
+                    "media_capture": {"mp4_url": ""},
+                    "_video_file": {"ok": True, "path": str(video_copy), "sha256": video_sha, "size_bytes": len(video_bytes), "mime_type": "video/mp4", "ext": ".mp4"} if self.options.download_video else {"ok": False, "error": "Mock 未生成视频"},
+                    "_cover_file": {"ok": True, "path": str(cover_copy), "sha256": cover_sha, "size_bytes": len(cover_bytes), "mime_type": "image/png", "ext": ".png"} if self.options.download_cover else {"ok": False, "error": "Mock 未生成封面"},
+                }
+            )
+            self._log("info", f"本地 Mock 生成第 {index + 1} 条测试素材", rank=index + 1)
+        progress(94, "本地 Mock：整理测试结果")
+        return {"items": items, "total_results": len(items), "captured_at": iso_utc(utcnow()), "incoming_dir": str(self.incoming_dir), "filters_applied": filters, "search_response_count": 0}

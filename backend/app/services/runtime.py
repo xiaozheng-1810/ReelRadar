@@ -6,7 +6,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from ..config import settings
+from ..config import mock_crawl_enabled, settings
 from ..models import AppSetting, AuditLog, User
 from ..utils import iso_utc, redact, utcnow
 from .crawler import RuntimeOptions
@@ -66,6 +66,14 @@ def update_runtime_options(db: Session, payload: dict[str, Any]) -> RuntimeOptio
 
 
 def get_target_session_status(db: Session) -> dict[str, Any]:
+    if mock_crawl_enabled():
+        return {
+            "status": "mock",
+            "message": "本地 Mock 演示模式：不会访问真实目标站或使用目标站会话。",
+            "has_state": False,
+            "credentials_configured": False,
+            "updated_at": None,
+        }
     stored = get_setting(db, "target_session_status", {}) or {}
     has_state = settings.target_state_path.exists()
     default_status = "logged_in" if has_state else "login_required"
@@ -79,6 +87,8 @@ def get_target_session_status(db: Session) -> dict[str, Any]:
 
 
 def set_target_session_status(db: Session, status: str, message: str) -> dict[str, Any]:
+    if mock_crawl_enabled():
+        return get_target_session_status(db)
     value = {"status": status, "message": message, "updated_at": iso_utc(utcnow())}
     set_setting(db, "target_session_status", value)
     db.commit()

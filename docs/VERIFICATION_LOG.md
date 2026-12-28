@@ -250,3 +250,27 @@
 - 只读核对（未启动后端、未访问目标站、未改业务代码/数据）：`main` = `origin/main` = `522a1cd`，工作区干净；8765/5173 无监听、无自动化浏览器；DB jobs #1/#2/#4 success、#3/#5/#6 failed；快照 #1/#2/#3；Video 20（19 活动 + #11 回收站：`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）；VideoFile 44（当前 40 均 downloaded）、RankingItem 32、MetricHistory 22；`data/media/` 39 文件 583,837,819 字节；`data/` 44 文件 584,231,480 字节；无 queued/running 任务、无 ScheduledTask；`frontend/dist/index.html` 存在；无 `desktop.spec`、`dist/`、`outputs/`；README 29 行。
 - 改动：新增 `docs/CURRENT_STATUS.md`（状态、运行环境、数据、构建产物、历史验证、未完成 D1/D2/D3 + M6-38 + 暂缓 M6-11、阻塞与下一步）；同步 `docs/HANDOFF.md` 头部分支/数据/状态与恢复入口；本记录。**未改代码、未勾选任何任务。**
 - 验证：`git diff --check` 通过；分支 `docs/m6-39-record-current-status` 提交后按规范推送并 `--no-ff` 合并 main 后删除。
+
+### 2026-12-28 · D1 打包 Windows onedir 程序
+- 分支：`chore/d1-windows-onedir`（从 `main` `fdbc97f` 创建；通过后按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并、推送并删除）。
+- 改动（仅本地打包与显式 Mock 模式，未访问真实目标站）：
+  - `desktop.spec`：入口 `backend/run_server.py`；`frontend/dist` 作为 `frontend_dist` 数据；收集 `playwright`、`uvicorn` 等隐藏导入；onedir、console 模式。
+  - `scripts/build_desktop.ps1`：UTF-8 BOM（Windows PowerShell 5.1 下中文提示不乱码）；支持 `-SkipFrontend`、`-CheckOnly`。
+  - `backend/run_server.py`：新增 `--version`、`--self-check`（只检查本地资源、Playwright 驱动和 `about:blank` 系统 Chrome 启动，不访问目标站）；Mock 模式提示并禁用调度。
+  - `backend/app/config.py`、`api_core.py`、`main.py`、`services/runtime.py`、`services/crawler.py`、`frontend/src/format.js`、`.env.example`：新增显式 `CMM_MOCK_CRAWL=1` 本地 Mock 模式（`CMM_MOCK_MEDIA_DIR` 指向本地 `mock_video.mp4` + `mock_cover.png`，默认数据目录下 `mock_media`）。Mock 模式不启动 Playwright、不访问目标站、不读取/使用目标站会话；目标站登录、清除会话、结构探测返回 409；Mock 任务走原有 `persist_crawl_result`/`archive_file` 入库；frozen 模式不读取 `.env`，默认数据写 `%LOCALAPPDATA%\ChanmamaLiveManager`。
+  - `backend/tests/test_mock_mode.py`（5 项）、`backend/tests/test_desktop_entry.py`（1 项）：覆盖 Mock 状态与目标站入口阻断、不启动浏览器、文件归档/去重路径、缺素材错误、缺 Chrome/Edge 的中文指引。
+- 验证命令与结果：
+  - `.venv\Scripts\python.exe -m pytest backend\tests\test_mock_mode.py -q` → 开发中先失败 3 项（测试断言误用了不存在的字段与返回结构），修正测试后 **5 passed, 1 warning**；非业务缺陷。
+  - `.venv\Scripts\python.exe -m pytest backend\tests -q` → **89 passed, 1 warning in 8.54s**（退出码 0）。
+  - `npm.cmd run build`（工作目录 `frontend`）→ **退出码 0**（Vite 生产构建通过）。
+  - `powershell -ExecutionPolicy Bypass -File scripts\build_desktop.ps1 -SkipFrontend` → **退出码 0**；产物 `dist\ChanmamaLiveManager\ChanmamaLiveManager.exe` 12,326,458 字节；onedir 223 个文件、约 149 MB；`_internal\frontend_dist\index.html`、`_internal\playwright\driver\node.exe`、`_internal\playwright\driver\package\cli.js` 均存在；dist 内无 `data/`、`app.db`、`.env`、日志、会话或 MP4。
+  - 将 dist 复制到 `%TEMP%\cmm_d1_clean_check`（无 `backend/`、`frontend/`、`data/`、`.env`、`app.db`）后执行：
+    - `ChanmamaLiveManager.exe --version` → `ChanmamaLiveManager 1.0.0`（退出码 0）。
+    - `ChanmamaLiveManager.exe --self-check` → 退出码 0，输出 `frozen=true`、`data_dir=C:\Users\GLYL\AppData\Local\ChanmamaLiveManager`、`static_dir=...\cmm_d1_clean_check\_internal\frontend_dist`、`frontend_built=true`、`chrome_path=C:\Program Files\Google\Chrome\Application\chrome.exe`、`playwright_driver_ok=true`、`chrome_launch_ok=true`。
+    - 启动 exe（`CMM_MOCK_CRAWL=1`，不设 `CMM_DATA_DIR`）→ `/api/health` 返回 ok=true、frontend_built=true、mock_crawl=true、data_dir=`%LOCALAPPDATA%\ChanmamaLiveManager`；通过本地 `BROWSER` 记录器捕获到自动打开地址 `http://127.0.0.1:8765/`。
+    - 未登录 `/api/dashboard`、`/api/settings`、`/api/media/1/video` 均 **401**；`POST /api/auth/register` **200**；Mock 模式下 `POST /api/target/login`、`POST /api/schema/probe` 均 **409**；`GET /api/target/status` 为 `mock`；`GET /api/health` 的 `mock_crawl=true`。
+    - 创建条件并发起 Mock 抓取：任务 #1 **success**、快照 #1；`video_downloaded=3`、`cover_downloaded=3`、`video_failed=0`、`cover_failed=0`、`search_response_count=0`、`previous_snapshot_id=null`；DB 本次测试目录：users=1、conditions=1、jobs=1、snapshots=1、videos=3（`mock-local-20261228033433352633-1..3`）、video_files=6（全部 downloaded）；`target_session/state.json` 不存在；媒体实际落盘 `media/1/video_9c4be8580bf8.mp4`（135,651 字节，MP4 `ftyp`）与 `media/1/cover_83e70ecc1d8f.png`（27,417 字节，PNG 头），媒体接口返回长度与库中 `size_bytes` 一致。
+    - 系统 Chrome headless 打开 exe 提供的前端：登录后进入工作台，截图 `work\d1_e2e_library.png`；榜单/作品库显示“本地 Mock 素材”；详情中实际播放本地视频：`readyState=4`、`duration=3`、`currentTime=1.781`、`videoWidth=360`、`videoHeight=640`、`error=null`；`console_errors=[]`、`bad_api_responses=[]`。另以隔离临时数据确认仪表盘明确显示“本地 Mock 模式 / 本地 Mock 演示模式：不会访问真实目标站或使用目标站会话。”
+    - 验证后 exe 进程已退出、8765 无监听；`%LOCALAPPDATA%\ChanmamaLiveManager` 下本次验证数据仅含 `d1_clean_operator`、1 条 Mock 条件、3 条 `mock-local-` 视频、6 条文件且无目标站会话，已清理；`%TEMP%\cmm_d1_*` 临时目录已清理。验证结果（已脱敏会话令牌）保存在被 Git 忽略的 `work\d1_e2e_result.json`。
+- 正式 `data/` 只读核对（未改动）：用户 1、条件 1、任务 6、快照 3、Video 20（19 活动 + 作品 #11 回收站，`delete_reason=M6-11 删除保护验收`）、VideoFile 44（当前 40 条 downloaded）、RankingItem 32、MetricHistory 22；`data/media/` 39 文件 583,837,819 字节；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25 保持不变；`data/` 42 文件 584,198,712 字节（SQLite 关闭后仅 `app.db` 335,872 字节）。
+- 结论：**D1 通过并勾选**；覆盖 M6-18～M6-23 的验收（旧编号保留不单独勾选）；不访问真实目标站、不恢复平台视频拉取、不修改正式 `data/`；下一步 D2，未启动 D3。

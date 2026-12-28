@@ -12,6 +12,10 @@ def _project_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def mock_crawl_enabled() -> bool:
+    return os.getenv("CMM_MOCK_CRAWL", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _default_data_dir() -> Path:
     env_dir = os.getenv("CMM_DATA_DIR")
     if env_dir:
@@ -93,7 +97,9 @@ def validate_data_paths(config: Settings) -> None:
 def load_settings() -> Settings:
     # Local .env is optional. Real credentials belong only in environment variables,
     # never in source files, frontend builds, logs, or version control.
-    load_dotenv(_project_root() / ".env", override=False)
+    if not getattr(sys, "frozen", False):
+        # A packaged application must not read a developer .env next to the project.
+        load_dotenv(_project_root() / ".env", override=False)
     data_dir = _default_data_dir()
     media_dir = data_dir / "media"
     incoming_dir = media_dir / "_incoming"
