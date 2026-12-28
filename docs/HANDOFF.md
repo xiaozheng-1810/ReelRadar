@@ -1,25 +1,26 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-28（B11 / M6-11 删除保护阻塞记录；代码基线仍为 2026-12-25 B09 完成时；含 Git 工作规范 M6-36）
+> 快照时间：2026-12-28（B11 / M6-11 删除保护阻塞升级：目标站返回 code=180027 平台访问警告；代码基线仍为 2026-12-25 B09 完成时；含 Git 工作规范 M6-36）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
 > 当前分支：**`docs/m6-11-delete-protection-verify`**（从 `main` 的 B10 合并提交 `3342403` 创建；B11 阻塞，尚未合并；当前 HEAD 以 `git log -1` 为准）。分支提交保留，未结束；工作区干净。
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > Git 规范：见 `docs/GIT_WORKFLOW.md`（2026-12-28 用户确认）。所有改动走分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），提交用中文主题 + 中文正文，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
 > 当前本机运行状态：**后端 8765 正在运行**（2026-12-28 B10 启动，PID 1672，`/api/health` ok=true、frontend_built=true，`/api/target/status` 为 `logged_in`），前端 5173 未运行；后端直接托管已构建的 `frontend/dist`，无需 Vite。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
-> 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2 success、#3 failed（登录过期）、#4 success、#5 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护尝试）；快照 #1/#2/#3 未变；Video 20 条（distinct platform_video_id 20、无重复、无 `unknown_` 回退 ID），其中 **1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16Z`、原因“M6-11 删除保护验收”），在回收站；活动库 19 条**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；`data/media/` 39 个磁盘文件 **583,837,819 字节**（未变）；`_incoming` 为空；`data/target_session/state.json` 2026-12-28 09:47:26 的 25,022 字节，应用状态 `logged_in`。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
-> **当前状态：B01～B10 完成；M6 已完成 15 项（M6-01～M6-10、M6-32～M6-36），待完成 21 项（M6-11～M6-31）；最终验收清单 14 项全部未勾选。总计 180/215 已勾选。B11 / M6-11 删除保护验收阻塞：已软删除作品 #11（仍在回收站），随后唯一一次抓取任务 #5 在 36.2 秒后以 `PAGE_STRUCTURE_CHANGED` 停止（未发现素材卡片），无新快照（仍为 #1/#2/#3），无风控，未自动重试；需人工确认目标页面/结构后再人工重试一次，通过前不进入 B12。**
+> 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3 未变；Video 20 条（distinct platform_video_id 20、无重复、无 `unknown_` 回退 ID），其中 **1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16Z`、原因“M6-11 删除保护验收”），在回收站；活动库 19 条**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；`data/media/` 39 个磁盘文件 **583,837,819 字节**（未变）；`_incoming` 为空；`data/target_session/state.json` 2026-12-28T02:08:25Z 由应用重新校验保存为 `logged_in`，但实际目标页当前 `/v1/live/search` 返回 `code=180027` 平台访问警告，卡片 0。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
+> **当前状态：B01～B10 完成；M6 已完成 15 项（M6-01～M6-10、M6-32～M6-36），待完成 21 项（M6-11～M6-31）；最终验收清单 14 项全部未勾选。总计 180/215 已勾选。B11 / M6-11 删除保护验收阻塞升级：已软删除作品 #11（仍在回收站）；首次任务 #5 与用户确认后重试任务 #6 均在打开目标页阶段以 `PAGE_STRUCTURE_CHANGED` 失败；只读诊断显示 `/v1/live/search` HTTP 200、`code=180027`“检测到当前操作包含批量或自动化读取产品数据的行为…”，页面卡片 0、暂无数据。按平台访问警告/风控类信号已暂停真实站访问且未再重试；需人工评估账号状态与平台规则后再决定是否继续，通过前不进入 B12。**
 
-### 2026-12-28 B11 / M6-11 删除保护阻塞交接
+### 2026-12-28 B11 / M6-11 删除保护阻塞交接（升级：目标站 180027 平台访问警告）
 ```text
 批次：B11 / M6-11
-结果：阻塞（未通过）
+结果：阻塞（未通过，暂停真实站访问）
 分支：docs/m6-11-delete-protection-verify（未合并，保留）
-改动：无业务代码改动；work/b11_delete_protection.py、work/b11_verify_failure.py、work/b11_api_after.py 等验收脚本（Git 忽略）；TASK_CHECKLIST / VERIFICATION_LOG / HANDOFF 记录阻塞
-验证：work/b11_delete_protection.py → 退出码 1；软删除作品 #11（快照 #3 第 1 名）成功，回收站 1 / 活动库 19；唯一一次抓取任务 #5 → failed，PAGE_STRUCTURE_CHANGED，36.2 秒，ranked 0，summary {}，无风控，未自动重试
+改动：无业务代码改动；work/b11_delete_protection.py、work/b11_retry_crawl.py、work/b11_diag_target_page.py、work/b11_verify_failure.py、work/b11_final_after_retry.py 等验收/诊断脚本（Git 忽略）；TASK_CHECKLIST / VERIFICATION_LOG / HANDOFF 记录阻塞
+验证：首次 work/b11_delete_protection.py → 退出码 1；用户确认后 work/b11_retry_crawl.py → 退出码 1。软删除作品 #11（快照 #3 第 1 名）成功，回收站 1 / 活动库 19；任务 #5（36.2s）与 #6（32.3s）均 failed、PAGE_STRUCTURE_CHANGED、ranked 0、summary {}；均未自动重试
+诊断：work/b11_diag_target_page.py 只读打开目标页（无筛选点击、无写数据）→ HTTP 200、URL 未跳登录、标题正常、card_item_count=0、页面“暂无数据”；/v1/live/search → {"status":200,"code":180027,"msg":"检测到当前操作包含批量或自动化读取产品数据的行为…"}；当前抓取器未把 180027 识别为风控，PAGE_STRUCTURE_CHANGED 只是等待 .card-item 超时
 证据：作品 #11 deleted_at=2026-12-28T01:57:16.403864Z、delete_reason=M6-11 删除保护验收，仍在回收站；快照仍为 #1/#2/#3、最新快照 #3 suppressed_deleted_count=0；Video 20（1 deleted）、VideoFile 44、RankingItem 32、MetricHistory 22 均未变；data/media 39 文件 583,837,819 字节未变；无 active job；test_library.py 6 passed, 1 warning
-说明：本次抓取在打开页面/筛选阶段失败，未生成新快照，未获得真实 suppressed 证据；返回的 PAGE_STRUCTURE_CHANGED 也可能表示页面改版或页面无结果，需人工确认后再决定是否重试
-下一批：不能进入 B12；先解除 M6-11 阻塞（人工确认目标页面/结构 → 人工重试一次 → 核对 deleted_at 保留与榜单 suppressed）
-风险/需要用户：目标站页面/结构是否改版未知；禁止自动重试；作品 #11 现留在回收站（预期测试状态），不要删除或自动恢复
+说明：两次抓取都未生成新快照，未获得真实 suppressed 证据；平台返回的是自动化读取警告，不能再来回重试；本次未改业务代码，180027 识别缺口应单独立项评估修复
+下一批：不能进入 B12；先由用户人工评估账号状态/平台规则，确认允许继续后再决定是否解除阻塞；作品 #11 留在回收站（预期测试状态）
+风险/需要用户：目标平台已提示检测到批量或自动化读取行为（code=180027，HTTP 200）；立即暂停真实站访问，禁止自动重试；不要删除或自动恢复作品 #11
 ```
 
 ### 2026-12-28 B10 / M6-10 二次抓取通过交接
@@ -31,7 +32,7 @@
 验证：.venv\Scripts\python.exe work\b10_second_crawl.py → 退出码 0；任务 #4 success，159.3 秒，top_n=10；快照 #3 previous_snapshot_id=2、new 10 / retained 0 / dropped 10 / moved_up 0 / moved_down 0 / video_downloaded 10 / cover_downloaded 10 / total_results 4800 / search_response_count 2；无风控；9 次拟人等待 5.5–11.3 秒
 证据：Video 20 条、distinct platform_video_id 20、无重复、无 unknown_、无 deleted_at；快照 #3 20 条 RankingItem（10 new + 10 dropped 保留 previous_rank 1–10）；/api/ranking latest snapshot #3；当前 40 条文件 downloaded 且 44 条记录无缺失；media 39 文件 583,837,819 字节；pytest test_library.py 6 passed, 1 警告
 说明：本次前 10 名全部换新，真实数据没有 retained/排名升降样本；该代码分支由 test_library 的 6 项测试覆盖，未将测试结果冒充真实结果
-下一批：B11 / M6-11 删除保护验收（2026-12-28 阻塞于 `PAGE_STRUCTURE_CHANGED`，作品 #11 在回收站；须人工确认后人工重试；不得进入 B12）
+下一批：B11 / M6-11 删除保护验收（阻塞升级：目标站 `code=180027` 访问警告、页面暂无数据；已暂停真实站访问；须人工评估后再决定；不得进入 B12）
 风险/需要用户：目标站会话 2026-12-28 09:47:26 更新并 verified logged_in；每次真实抓取仍只能人工发起一次，遇 403/429/验证码/登录失效/改版立即停止且不自动重试
 ```
 
@@ -303,7 +304,7 @@ bad_responses=[]
 4. **目标站会话可能过期**：`data/target_session/state.json` 仅用于本机恢复；2026-12-28 09:37 用户重新登录后有效，B10 任务 #4 结束时再次确认 `logged_in`；过期时在系统设置打开登录窗口，或用环境变量配置目标站凭据。
 5. **M6 打包尚未验证**：PyInstaller、Playwright 隐藏依赖、Windows 干净目录启动尚未执行；目前无 `desktop.spec`、`dist/`、`outputs/`。
 6. **沙箱内 TestClient 测试会挂起（2026-12-25）**：沙箱内运行 pytest 时，Windows asyncio 本地 socketpair 会在 TestClient 启动阶段阻塞；在获准的非沙箱环境重跑后 B01 全部通过。后续遇到相同堆栈应在非沙箱环境复验（当前会话为 danger-full-access，无需审批）。
-7. **B11 阻塞，B12～B31 未做**：删除保护真实抓取因 `PAGE_STRUCTURE_CHANGED` 阻塞（作品 #11 留在回收站）；风控停止验收、凭据扫描、日志脱敏、交付清理、打包与文档均待做；最终验收 14 项全部未勾。
+7. **B11 阻塞（目标站 180027 访问警告），B12～B31 未做**：删除保护真实抓取两次失败（#5/#6 `PAGE_STRUCTURE_CHANGED`），只读诊断见 `/v1/live/search` 返回 HTTP 200、`code=180027` 平台自动化读取警告、页面暂无数据/卡片 0；已暂停真实站访问；作品 #11 留在回收站。现有抓取器未把 180027 识别为风控的缺口需单独评估，不在本次顺手改代码。
 8. **guest 登录误判修复已提交**：`214f414` 修复 `target_login._verify_target`；不要在未真实验证登录态时把状态标为 logged_in。
 9. **真实数据仍在正式 data/**：B08/B10 共 20 个作品与媒体是后续 B11 的测试对象，其中作品 #11 当前在回收站（2026-12-28 B11 验收软删除，预期保留），不要删除或提交，也不要自动恢复；交付前按 M6-15/M6-31 另行清理。
 
@@ -340,8 +341,8 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 M6-01～M6-10 与 M6-32～M6-36 已完成（B01～B10、M6-36）；其余 M6 待办（M6-11～M6-31）仍以 `TASK_CHECKLIST.md` 为准。恢复后先读取 M6，再按以下顺序执行：
 
 0. **B10 / M6-10 二次抓取验收（已完成）** — 2026-12-28 重试任务 #4 success，快照 #3 与快照 #2 对比无重复建 Video；新增 10、保留 0、移出 10、排名升降 0。
-   - **B11 / M6-11 删除保护（阻塞中，不得进入 B12）** — 已软删除作品 #11、任务 #5 失败于 `PAGE_STRUCTURE_CHANGED`（未发现素材卡片），无新快照；需人工确认目标页面/结构后人工重试一次，核对 `deleted_at` 保留与榜单删除抑制。
-   - **B12 / M6-12 风控停止** — 仅用测试环境模拟 429/验证码/权限不足（不访问真实站），任务立即停止、错误码/中文提示正确、无后续请求。
+   - **B11 / M6-11 删除保护（阻塞升级，不得进入 B12）** — 已软删除作品 #11；任务 #5（首次）与 #6（用户确认后重试）均失败于 `PAGE_STRUCTURE_CHANGED`；只读诊断发现 `/v1/live/search` 返回 `code=180027` 平台自动化读取警告，页面暂无数据/卡片 0。已暂停真实站访问；需人工评估账号状态与平台规则后再决定后续，不能盲目重试。
+   - **B12 / M6-12 风控停止（须等 B11 阻塞解除/通过后）** — 仅用测试环境模拟 429/验证码/权限不足（不访问真实站），任务立即停止、错误码/中文提示正确、无后续请求。
    - **B13～B17 / M6-13～M6-17** — 凭据扫描、日志脱敏复核、交付数据清理（`outputs` 目前不存在）、权限复核、README 数据备份说明。
    - **B18～B24 / M6-18～M6-24** — `desktop.spec`、Playwright 依赖、onedir 构建、干净目录首次启动、打包写入 `%LOCALAPPDATA%\ChanmamaLiveManager`、打包抓取/播放、可选 onefile。
    - **B25～B31 / M6-25～M6-31** — README 总览、安装开发说明、使用说明、配置说明、打包说明、风控合规说明、发布检查。
@@ -351,7 +352,7 @@ M6-01～M6-10 与 M6-32～M6-36 已完成（B01～B10、M6-36）；其余 M6 待
    - API 冒烟、TestClient 权限边界、Mock Crawler 成功/失败/取消路径、干净安装后的前端构建、隔离本地服务冒烟均已通过并勾选。
 2. **M6-06～M6-12 真实受控验收（M6-06～M6-10 已完成；剩余 M6-11～M6-12）**
    - 已完成：真实登录、结构感知、top_n=2→10 真实抓取、文件验收、同条件二次抓取验收。
-   - 待做：删除保护（B11，当前阻塞于 `PAGE_STRUCTURE_CHANGED`，作品 #11 在回收站）、风控停止（B12，须等 B11 通过后）。
+   - 待做：删除保护（B11，阻塞升级：目标站 `code=180027` 访问警告，作品 #11 在回收站，暂停真实站访问）、风控停止（B12，须等 B11 通过后）。
    - 如会话过期，先由用户在应用可见登录窗口重新登录；不要打印或写入凭据。
 3. **M6-13～M6-17 安全与数据清理**
    - 扫描源码、构建产物、日志、测试数据。
@@ -389,7 +390,7 @@ M6-01～M6-10 与 M6-32～M6-36 已完成（B01～B10、M6-36）；其余 M6 待
 - [x] **M6-08 单条件抓取验收**：创建一个有结果的真实条件，抓取前 10 条（2026-12-25：先 top_n=2 再 top_n=10，均 success；10 条 ranked、视频/封面各成功 10、无风控）。
 - [x] **M6-09 文件验收**：确认 10 条中成功下载的 MP4 可播放、封面可显示、大小与哈希入库；失败项有中文原因（2026-12-25：10/10 大小与 SHA-256 一致、MP4 可播放、封面可显示；B08 无失败项）。
 - [x] **M6-10 二次抓取验收**：同条件再抓一次，确认不重复建视频记录，并正确产生新增/保留/移出/排名变化（2026-12-28：任务 #4 success 159.3s；快照 #3 new 10 / retained 0 / dropped 10 / 排名升降 0；Video 20 条无重复、video/cover 各 10 成功、无风控）。
-- [ ] **M6-11 删除保护验收**：删除一条作品后再次抓取，确认回收站状态不自动恢复。（2026-12-28 软删除作品 #11 后唯一一次抓取任务 #5 失败于 `PAGE_STRUCTURE_CHANGED`；作品 #11 仍在回收站、无新快照、未自动重试；阻塞中。）
+- [ ] **M6-11 删除保护验收**：删除一条作品后再次抓取，确认回收站状态不自动恢复。（2026-12-28 软删除作品 #11 后，首次任务 #5 与用户确认后的重试任务 #6 均失败于 `PAGE_STRUCTURE_CHANGED`；只读诊断见目标站 `/v1/live/search` 返回 HTTP 200、`code=180027` 自动化读取警告，页面暂无数据/卡片 0；作品 #11 仍在回收站、无新快照、未再重试；阻塞升级，已暂停真实站访问。）
 - [ ] **M6-12 风控停止验收**：在测试环境模拟 429/验证码/权限不足，确认任务立即停止且不继续请求。
 
 ### 9.3 安全与数据清理
@@ -423,8 +424,8 @@ M6-01～M6-10 与 M6-32～M6-36 已完成（B01～B10、M6-36）；其余 M6 待
 
 ### 9.6 恢复顺序与已知阻塞
 
-1. B01～B10 已完成；**B11 / M6-11 删除保护阻塞**（作品 #11 已软删除仍在回收站；任务 #5 失败于 `PAGE_STRUCTURE_CHANGED`，未自动重试）；需人工确认目标页面/结构后再人工重试一次。
-2. 继续 M6-11～M6-12 真实/模拟受控验收；每批只做一次，出现 403/429、验证码、登录失效或页面改版立即停止；B11 通过前不得进入 B12。
+1. B01～B10 已完成；**B11 / M6-11 删除保护阻塞升级**（作品 #11 已软删除仍在回收站；任务 #5/#6 失败于 `PAGE_STRUCTURE_CHANGED`，只读诊断发现平台 `code=180027` 自动化读取警告，页面暂无数据/卡片 0；已暂停真实站访问、未再重试）。
+2. 先由用户人工评估账号状态与平台规则，确认允许继续后再决定是否解除 B11 阻塞；B11 通过前不得进入 B12。
 3. 完成 M6-13～M6-17 安全、权限、脱敏和交付数据清理。
 4. 按 M6-18～M6-24 编写 `desktop.spec`、构建 onedir，并在无源码目录验证 exe。
 5. 最后完成 M6-25～M6-31 文档、配置、打包、风控说明和发布检查。
