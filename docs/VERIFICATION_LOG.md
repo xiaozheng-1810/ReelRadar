@@ -215,3 +215,10 @@
 - 结果：唯一一次 `POST /api/conditions/1/crawl` 入队任务 #3（queued → running）；约 6.1 秒后在“打开目标页面并检查登录状态”阶段失败，`status=failed`、`error_code=TARGET_LOGIN_REQUIRED`、`risk_detected=false`、`progress=12`、`stage=已停止`、`ranked_count=0`、`summary={}`；中文提示“目标站点登录已失效，请到「系统设置」重新登录蝉妈妈”。`TargetLoginRequired` 分支把 `AppSetting.target_session_status` 更新为 `login_required`（updated_at 2026-12-28T01:34:28Z）。任务日志只有“开始执行抓取任务 / 打开目标筛选页面 / 目标站点登录已失效…”，无敏感字段。
 - 数据复核（只读 `work/b10_verify_failure.py`、`work/b10_post_files_check.py`）：jobs = #1/#2 success + #3 failed；snapshots 仍只有 #1/#2（无新快照）；Videos 仍 10、无 deleted_at；当前 VideoFile 仍 cover 10 + video 10 downloaded，全部文件记录 24 条；无 queued/running 任务；`data/media/` 20 文件 437,977,720 字节未变；会话文件仍为 25,019 字节、mtime 2026-12-25 17:36:21（未被本次失败改动）。`data/` 总大小变化仅为 `app.db-wal`，不是媒体或作品变化。
 - 停止依据：项目红线——登录失效立即停止、禁止自动重试；本次未重试、未进入 B11。下一步需用户先在应用可见登录窗口重新登录目标站。
+
+
+### 2026-12-28 · M6-36 Git 分支与提交规范
+- 用户确认的规范：分支前缀 `feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/`；命名 `<type>/<任务号>-<英文短描述>`（如 `docs/m6-10-second-crawl-verify`）；提交信息中文主题 + 中文正文；所有改动都走分支，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
+- 改动：新增 `docs/GIT_WORKFLOW.md`；`AGENTS.md` 强制入口增加 Git 规范；`DEVELOPMENT_CONSTITUTION.md` 第八条增加分支要求；`docs/HANDOFF.md` 增加规范入口；`TASK_CHECKLIST.md` 新增 M6-36 并更新统计。
+- 验证：规范在 `docs/m6-36-git-workflow-convention` 分支提交，经 `--no-ff` 合并到 `main` 后删除；分支与合并记录见 `git log`；工作区干净。
+- 后续：从 `main` 创建 `docs/m6-10-second-crawl-verify` 分支执行 B10 重试（同条件只抓一次）。
