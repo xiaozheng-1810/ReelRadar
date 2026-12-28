@@ -235,3 +235,15 @@
 - 其他只读验证：当前快照 API `/api/ranking` 返回 snapshot #3、`ranked=10`、`dropped=10`，`history` 含 #1/#2/#3；任务 #4 日志 24 条；目标站设置保持 `logged_in`（updated_at 2026-12-28T01:47:26Z）；`MetricHistory` 22 行（快照 #1/#2/#3 分别 2/10/10，只追加）。无 active job。
 - 自动化测试：`.venv\Scripts\python.exe -m pytest backend\tests\test_library.py -q` → **6 passed, 1 warning**，退出码 0（其中 `test_two_snapshots_produce_new_retained_dropped_and_rank_changes` 覆盖 retained 2/dropped 1/moved_up 1/moved_down 1；真实本次无 retained/升降样本，未用测试冒充真实结果）。
 - 结论：真实二次抓取成功、未触发风控；不重复建 Video、新增/保留/移出/排名变化与快照差异字段核对一致（本次实际仅 new 10 + dropped 10）。M6-10 勾选；不进入 B11。
+
+
+### 2026-12-28 · B11 / M6-11 删除保护验收（阻塞，未通过）
+- 分支：`docs/m6-11-delete-protection-verify`（从 `main` 的 B10 合并提交 `3342403` 创建；阻塞不合并，保留分支）。
+- 改动：无业务代码改动；新增 Git 忽略的验收驱动 `work/b11_delete_protection.py`、基线 `work/b11_before.json`、核对脚本 `work/b11_verify_failure.py`、`work/b11_api_precheck.py`、`work/b11_api_after.py`。`M6-11` 保持 `[ ]`。
+- 预检（只读）：条件 #1「M6-08 食品饮料真实抓取验收」未变；`runtime_options` 为 `top_n=10`、5–12 秒、下载视频与封面；无活动任务；`/api/ranking?condition_id=1` 最新快照 #3、第 1 名作品 #11；回收站空（total=0）；目标站状态 `logged_in`（updated_at 2026-12-28T01:47:26Z）；`pytest backend/tests/test_library.py -q` → 6 passed, 1 warning，退出码 0。
+- 软删除：唯一一次 `DELETE /api/videos/11`，请求体 `{"reason":"M6-11 删除保护验收"}` → 200，消息“已移入回收站；后续再次抓取也不会自动恢复”；`deleted_at=2026-12-28T01:57:16.403864Z`；`GET /api/videos/11` → `deleted_at=2026-12-28T01:57:16Z`、`delete_reason=M6-11 删除保护验收`；`GET /api/videos?deleted=true` → total=1、ids=[11]；`GET /api/videos` → total=19、不含 11。软删除后文件记录未删除（v11 cover #25 19648 字节、video #26 4882398 字节仍 downloaded）。
+- 验证命令：`.venv\Scripts\python.exe work\b11_delete_protection.py` → **退出码 1**。
+- 抓取：唯一一次 `POST /api/conditions/1/crawl` → 任务 #5（queued → running）；36.2 秒后（DB started→finished 35.1 秒）在“打开目标页面并检查登录状态 / 按条件设置页面筛选”阶段失败：`status=failed`、`error_code=PAGE_STRUCTURE_CHANGED`、`progress=12`、`stage=已停止`、`risk_detected=false`、`ranked_count=0`、`summary={}`、`snapshot_id=null`；提示“未发现素材卡片。目标页面可能已改版，或当前筛选没有结果。”。任务日志 3 条（开始执行抓取任务 / 打开目标筛选页面 / 错误提示），ErrorLog #2 记录该错误码。按红线**未自动重试、未再次访问目标站**，也未进入 B12。
+- 只读复核（`work/b11_verify_failure.py`、`work/b11_api_after.py`）：快照仍为 #1/#2/#3，最新快照 #3 `summary.suppressed_deleted_count=0`、`ranked=10` 未变；Video 仍 20 条、其中 deleted=1（仅 #11，`deleted_at` 保留，`last_seen_at` 仍为 2026-12-28T01:47:26.265552，证明本次失败抓取未更新它）；Videos 活动库 19 / 回收站 1；RankingItem 32 行、MetricHistory 22 行、VideoFile 44 行（当前 video 20 + cover 20 downloaded）均未变；`data/media/` 39 文件 **583,837,819 字节**、`_incoming` 为空；无 queued/running 任务；`AppSetting.target_session_status` 仍为 `logged_in`（updated_at 2026-12-28T01:47:26Z）。
+- 判定：删除保护的真实“再次抓取被抑制”路径**未获得通过证据**——本次抓取未产生新快照，无法验证 `suppressed=True`、`suppressed_deleted_count`、`suppressed_current_count` 的真实表现。已有本地测试 `backend/tests/test_library.py::test_soft_deleted_video_is_not_restored_by_later_crawl` 覆盖 `deleted_at` 保留与 `suppressed_deleted_count=1`、`RankingItem.suppressed=True`，但这是单元测试，不能替代真实抓取证据。M6-11 阻塞。
+- 需要用户/下一步：确认目标页面是否仍正常加载当前筛选（可人工在应用可见窗口确认或重新结构感知）；确认后由人工发起一次重试，核对快照 #4 与作品 #11 的回收站/榜单抑制状态。通过前不进入 B12。作品 #11 现在留在回收站是本次验收的预期状态，不应删除或自动恢复。
