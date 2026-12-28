@@ -2,14 +2,14 @@
 
 > 快照时间：2026-12-28（状态记录；代码与数据仍为 2026-12-25 B09 完成时）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：`main`；`origin/main` 同步在 `fe502e3`（`docs: complete M6-09 media file verification`），工作区干净；2026-12-28 状态记录提交 `2e46811` / `20ea9e3` 已推送到 `origin/main`（推送曾因 github.com:443 连接超时/重置失败数次，网络恢复后成功）
+> 当前分支：`main`；`origin/main` 同步在 `31a925e`（docs: mark 2026-12-28 state record as pushed），工作区干净；本轮状态记录提交 `2e46811` / `20ea9e3` / `31a925e` 均已推送（推送曾因 github.com:443 连接超时/重置失败多次，网络恢复后成功）
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > 当前本机运行状态：**后端 8765 与前端 5173 当前均未运行**（2026-12-28 检查无监听）；重新使用请运行 `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1`（后端托管已构建的 `frontend/dist`，无需 Vite）。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
 > 正式 `data/` 保留 B08/B09 真实产出：条件 1 条「M6-08 食品饮料真实抓取验收」、任务 #1（top_n=2）与 #2（top_n=10）均为 success、快照 #1/#2、10 个 Video、当前 video 10 + cover 10 文件均 downloaded、无 deleted_at、无失败文件；`data/media/` 20 个磁盘文件 437,977,720 字节、`_incoming` 为空；`data/` 整目录 25 文件 440,094,339 字节；`data/target_session/state.json` 25,019 字节、mtime 2026-12-25 17:36:21（会话是否仍有效未重新验证）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
 > **当前状态：B01～B09 完成；M6 已完成 13 项（M6-01～M6-09、M6-32～M6-35），待完成 22 项（M6-10～M6-31）；最终验收清单 14 项全部未勾选（多数依赖剩余 M6 证据）。总计 178/214 已勾选。下一步 B10 / M6-10 二次抓取验收（同条件再抓一次 top_n=10，对比快照 #2）。**
 
 ### 2026-12-28 工作状态记录（未改代码、未执行新验证）
-- 检出：`main` = `origin/main` = `fe502e3`，工作区干净；无 stash、无本地标签。
+- 检出：记录开始时 `main` = `origin/main` = `fe502e3`（B09 完成时）；本轮提交后 `main` = `origin/main` = `31a925e`，工作区干净；无 stash、无本地标签。
 - 服务：8765 无监听、无项目 python/node 进程（此前 2026-12-25 的后端 PID 20812 已不存在）；如需试用请重新执行 `scripts\start_backend.ps1`。
 - 数据：`data/app.db`（270,336 字节，另有 wal/shm）仍有 1 个本地用户、1 个条件、2 个 success 任务/快照、10 个 Video、20 条当前 downloaded VideoFile；B09 已做只读验收（10/10 SHA-256 与大小一致、MP4 ftyp/moov/mdat、Chrome 可播放 10/10、封面可显示 10/10），本次未重跑。
 - 代码门禁沿用 2026-12-25 结果：全量 pytest **83 passed, 1 warning**；前端 build 已通过（dist 25 文件、无 .map）；本次未重跑。
