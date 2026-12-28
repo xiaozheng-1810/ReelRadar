@@ -2,12 +2,18 @@
 
 > 快照时间：2026-12-28（用户确认精简：剩余工作压缩为 D1 打包 / D2 本地验收与安全检查 / D3 一份 README；M6-11 暂缓，已停止平台拉取；含 Git 工作规范 M6-36）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：**`docs/m6-37-simplify-delivery-scope`**（从 `main` 3342403 创建；精简范围文档提交后按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并并删除；当前 HEAD 以 `git log -1` 为准）。
+> 当前分支：`docs/m6-39-record-current-status`（从 `main` 522a1cd 创建的状态记录分支；提交/合并/推送后删除；当前 HEAD 以 `git log -1` 为准）。精简范围合并提交为 `522a1cd`。
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > Git 规范：见 `docs/GIT_WORKFLOW.md`（2026-12-28 用户确认）。所有改动走分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），提交用中文主题 + 中文正文，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
 > 当前本机运行状态：**已按用户要求停止平台视频拉取**；后端 8765 已停止（用户 10:46 要求，原后台任务终止；当前无监听、无项目后端进程），前端 5173 未运行；无活动任务/定时任务/自动化浏览器进程。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。**未获用户明确授权不重启后端、不访问目标站。**
-> 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2 success、#3 failed（登录过期，历史记录）、#4 success；快照 #1/#2/#3；Video 20 条（distinct platform_video_id 20、无重复、无 deleted_at、无 `unknown_` 回退 ID）；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；`data/media/` 39 个磁盘文件 **583,837,819 字节**（当前 video 合计 583,280,244 + cover 合计 568,119）；`_incoming` 为空；`data/target_session/state.json` 已于 2026-12-28 09:47:26 更新为 25,022 字节，应用状态 `logged_in`。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
-> **当前状态：M6 原 21 项待办已按用户 2026-12-28 要求精简为 D1～D3 共 3 项（见 `TASK_CHECKLIST.md` §6.6）；历史 M6-11 起各编号保留但不再逐项执行。M6-11 真实删除保护暂缓（已停止平台拉取；平台接口曾返回 code=180027 自动化读取提示），不能当作通过。总计仍为 180/215（精简不等于完成）。下一步从 D1 打包或用户指定的 D1～D3 开始；`M6-38` 180027 识别修复为本地建议优先项，不在 D1～D3 内，待用户指定。**
+> 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3（最新 #3 ranked=10、dropped=10、suppressed_deleted_count=0）；Video 20 条（20 个不同 platform_video_id、无重复、无 `unknown_` 回退 ID），其中 **19 条活动、1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）在回收站**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；RankingItem 32、MetricHistory 22；`data/media/` 39 个磁盘文件 **583,837,819 字节**；`data/` 整目录 44 文件 584,231,480 字节；`_incoming` 为空；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25，应用状态最后为 `logged_in`（不代表平台当前允许查询）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
+> **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36、精简范围文档（M6-37 批次））完成；平台视频拉取已按用户要求停止，后端未运行。剩余执行范围见 `TASK_CHECKLIST.md` §6.6：D1 打包 onedir、D2 本地验收与安全检查、D3 一份 README（均不碰平台）；M6-38（180027 识别修复）为本地可选、待用户指定；M6-11 真实站删除保护暂缓、保持未勾选。完整状态与未完成清单见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
+
+### 2026-12-28 当前工作状态记录（M6-39）
+- 核对：`main` = `origin/main` = `522a1cd`；工作区干净；8765/5173 无监听、无自动化浏览器；无活动抓取任务与定时任务。
+- 数据只读复核：20 Video（19 活动 + #11 回收站）、快照 #1/#2/#3、44 VideoFile、media 39 文件 583,837,819 字节；无 `desktop.spec`、无 `dist/`、无 `outputs/`；`frontend/dist/index.html` 存在；README 仅 29 行。
+- 新增 `docs/CURRENT_STATUS.md` 汇总状态、数据、构建产物、未完成项（D1/D2/D3 + M6-38 + 暂缓的 M6-11）与阻塞；本文件同步头部状态与过时数据说明。**未勾选新任务、未改代码、未访问目标站。**
+- 分支：`docs/m6-39-record-current-status`，按 Git 规范提交、推送、`--no-ff` 合并到 `main` 后删除。
 
 ### 2026-12-28 用户确认精简交付范围
 ```text
@@ -149,6 +155,7 @@ c331a92 test: expand API auth boundary and dashboard smoke coverage
 7. `skills/cmm-safety-review/SKILL.md`
 8. `skills/cmm-test-release/SKILL.md`
 9. `docs/VERIFICATION_LOG.md`
+10. `docs/CURRENT_STATUS.md`（当前工作状态与未完成工作）
 10. 本文件
 
 ---
