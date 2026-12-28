@@ -5,9 +5,14 @@
 > 当前分支：**`docs/m6-11-delete-protection-verify`**（从 `main` 的 B10 合并提交 `3342403` 创建；B11 阻塞，尚未合并；当前 HEAD 以 `git log -1` 为准）。分支提交保留，未结束；工作区干净。
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > Git 规范：见 `docs/GIT_WORKFLOW.md`（2026-12-28 用户确认）。所有改动走分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），提交用中文主题 + 中文正文，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
-> 当前本机运行状态：**后端 8765 正在运行**（2026-12-28 B10 启动，PID 1672，`/api/health` ok=true、frontend_built=true，`/api/target/status` 为 `logged_in`），前端 5173 未运行；后端直接托管已构建的 `frontend/dist`，无需 Vite。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
+> 当前本机运行状态：**用户于 2026-12-28 10:46 要求停止对平台视频的拉取；后端 8765 已停止**（此前 PID 1672 后台任务被终止，8765 无监听，`/api/health` 无法连接），**无活动抓取任务、无定时任务、无 Playwright/Chrome 自动化进程**。前端 5173 未运行。后端原本直接托管已构建的 `frontend/dist`，无需 Vite。**恢复拉起前需用户明确授权。** `frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
 > 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3 未变；Video 20 条（distinct platform_video_id 20、无重复、无 `unknown_` 回退 ID），其中 **1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16Z`、原因“M6-11 删除保护验收”），在回收站；活动库 19 条**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；`data/media/` 39 个磁盘文件 **583,837,819 字节**（未变）；`_incoming` 为空；`data/target_session/state.json` 2026-12-28T02:08:25Z 由应用重新校验保存为 `logged_in`，但实际目标页当前 `/v1/live/search` 返回 `code=180027` 平台访问警告，卡片 0。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
-> **当前状态：B01～B10 完成；M6 已完成 15 项（M6-01～M6-10、M6-32～M6-36），待完成 21 项（M6-11～M6-31）；最终验收清单 14 项全部未勾选。总计 180/215 已勾选。B11 / M6-11 删除保护验收阻塞升级：已软删除作品 #11（仍在回收站）；首次任务 #5 与用户确认后重试任务 #6 均在打开目标页阶段以 `PAGE_STRUCTURE_CHANGED` 失败；只读诊断显示 `/v1/live/search` HTTP 200、`code=180027`“检测到当前操作包含批量或自动化读取产品数据的行为…”，页面卡片 0、暂无数据。按平台访问警告/风控类信号已暂停真实站访问且未再重试；需人工评估账号状态与平台规则后再决定是否继续，通过前不进入 B12。**
+> **当前状态：B01～B10 完成；M6 已完成 15 项（M6-01～M6-10、M6-32～M6-36），待完成 21 项（M6-11～M6-31）；最终验收清单 14 项全部未勾选。总计 180/215 已勾选。B11 / M6-11 删除保护验收阻塞升级：已软删除作品 #11（仍在回收站）；首次任务 #5 与用户确认后重试任务 #6 均在打开目标页阶段以 `PAGE_STRUCTURE_CHANGED` 失败；只读诊断显示 `/v1/live/search` HTTP 200、`code=180027`“检测到当前操作包含批量或自动化读取产品数据的行为…”，页面卡片 0、暂无数据。按平台访问警告/风控类信号已暂停真实站访问且未再重试。**用户已于 2026-12-28 明确要求停止对平台视频的拉取：应用后端已停止、无定时任务，作品 #11 仍在回收站（未恢复/未删除）；需人工评估账号状态与平台规则，并在用户明确授权前不恢复服务、不发起真实站访问、不进入 B12。**
+
+### 2026-12-28 用户要求停止平台视频拉取
+- 用户指示：“停止对平台视频的拉取”。执行：核对无 queued/running 抓取任务、无 ScheduledTask、无 Playwright/Chrome 自动化进程；终止后端 8765 后台任务（原 PID 1672），确认 8765 不再监听、`/api/health` 无法连接、无项目 `backend\run_server.py` 进程。
+- 未删除、未恢复任何作品/文件/快照；`data/` 仍为 20 Video（其中作品 #11 已软删除在回收站）、快照 #1/#2/#3、44 条 VideoFile、media 39 文件 583,837,819 字节。目标站会话文件保留未动。
+- 恢复限制：无用户明确授权前，不重新启动后端、不发起任何真实目标站访问或视频拉取；B11 仍阻塞未勾选；B12 未开始。
 
 ### 2026-12-28 B11 / M6-11 删除保护阻塞交接（升级：目标站 180027 平台访问警告）
 ```text
