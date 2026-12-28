@@ -13,7 +13,7 @@ from sqlalchemy import select
 from .api_auth import router as auth_router
 from .api_core import router as core_router
 from .api_manage import router as manage_router
-from .config import settings
+from .config import mock_crawl_enabled, settings
 from .database import SessionLocal, init_db
 from .models import FilterSchema
 from .services.filters import default_schema
@@ -39,7 +39,7 @@ async def lifespan(_app: FastAPI):
     init_db()
     _seed_schema()
     crawl_manager.recover_stuck_jobs()
-    scheduler_enabled = os.getenv("CMM_DISABLE_SCHEDULER", "").lower() not in {"1", "true", "yes"}
+    scheduler_enabled = not mock_crawl_enabled() and os.getenv("CMM_DISABLE_SCHEDULER", "").lower() not in {"1", "true", "yes"}
     if scheduler_enabled:
         scheduler_service.start()
     try:
@@ -72,6 +72,7 @@ def health() -> dict:
         "version": app.version,
         "data_dir": str(settings.data_dir),
         "frontend_built": settings.static_dir.exists() and (settings.static_dir / "index.html").exists(),
+        "mock_crawl": mock_crawl_enabled(),
     }
 
 

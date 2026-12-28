@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .config import settings
+from .config import mock_crawl_enabled, settings
 from .database import get_db
 from .deps import get_current_user
 from .models import Condition, CrawlJob, CrawlSnapshot, FilterSchema, User, Video, VideoFile
@@ -86,6 +86,8 @@ def get_schema(user: User = Depends(get_current_user), db: Session = Depends(get
 
 @router.post("/schema/probe")
 def probe_schema(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    if mock_crawl_enabled():
+        raise HTTPException(status_code=409, detail={"code": "MOCK_MODE", "message": "当前处于本地 Mock 演示模式，不会探测真实目标站。关闭 Mock 模式并人工确认后再刷新结构感知。"})
     base = current_schema(db) or default_schema()
     crawler = TargetCrawler(RuntimeOptions(), job_id=0)
     try:
@@ -105,12 +107,17 @@ def probe_schema(user: User = Depends(get_current_user), db: Session = Depends(g
 @router.get("/target/status")
 def target_status(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     status = get_target_session_status(db)
+    if mock_crawl_enabled():
+        status["login_window_running"] = False
+        return status
     status["login_window_running"] = login_running()
     return status
 
 
 @router.post("/target/login")
 def target_login(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    if mock_crawl_enabled():
+        raise HTTPException(status_code=409, detail={"code": "MOCK_MODE", "message": "当前处于本地 Mock 演示模式，不会打开目标站登录窗口或访问真实目标站。"})
     accepted, message = start_interactive_login()
     audit(db, user, "start_target_login", "target_session", "", {})
     db.commit()
@@ -119,6 +126,8 @@ def target_login(user: User = Depends(get_current_user), db: Session = Depends(g
 
 @router.delete("/target/session")
 def delete_target_session(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    if mock_crawl_enabled():
+        raise HTTPException(status_code=409, detail={"code": "MOCK_MODE", "message": "当前处于本地 Mock 演示模式，不会修改目标站登录会话。"})
     clear_target_session()
     audit(db, user, "clear_target_session", "target_session", "", {})
     db.commit()
@@ -127,6 +136,18 @@ def delete_target_session(user: User = Depends(get_current_user), db: Session = 
 
 @router.get("/settings")
 def get_settings(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    if mock_crawl_enabled():
+        return {
+            "runtime": vars(get_runtime_options(db)),
+            "data_dir": str(settings.data_dir),
+            "media_dir": str(settings.media_dir),
+            "target_url": settings.target_url,
+            "chrome_path": settings.chrome_path or "",
+            "scheduler_min_interval_minutes": settings.scheduler_min_interval_minutes,
+            "credentials_configured": False,
+            "target_session": {**get_target_session_status(db), "status": "mock", "message": "本地 Mock 演示模式：不会访问真实目标站或使用目标站会话。", "has_state": False},
+            "risk_policy": ["当前为本地 Mock 演示模式，不访问真实目标站", "单任务串行，所有筛选与切换动作按随机间隔执行"],
+        }
     runtime = vars(get_runtime_options(db))
     return {
         "runtime": runtime,

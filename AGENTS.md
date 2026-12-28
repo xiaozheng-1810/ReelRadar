@@ -18,7 +18,7 @@
    - 安全/风控/权限/打包审查：`skills/cmm-safety-review/SKILL.md`
    - 测试/构建/真实受控验收/发布：`skills/cmm-test-release/SKILL.md`
 4. 按 `docs/GIT_WORKFLOW.md` 执行分支与提交规范：所有改动都走任务分支，分支名带任务号和英文短描述，提交使用中文主题 + 中文正文，验证通过后用 `--no-ff` 合并回 `main` 并删除分支。
-5. 当前执行范围以 `TASK_CHECKLIST.md` §6.6 为准（2026-12-28 用户精简）：D1 打包、D2 本地验收与安全检查、D3 一份 README；不访问目标站、不恢复平台拉取，真实站删除保护暂缓（M6-11）。
+5. 当前执行范围以 `TASK_CHECKLIST.md` §6.6 为准（2026-12-28 用户精简）：D1 打包 onedir 已通过；D2 本地验收与安全检查、D3 一份 README 待做；不访问目标站、不恢复平台拉取，真实站删除保护暂缓（M6-11）。
 6. 当前工作状态与未完成工作见 `docs/CURRENT_STATUS.md`（M6-39 记录）；恢复上下文先读该文件。
 
 如果需求不在任务清单中，先在 `TASK_CHECKLIST.md` 增加任务编号和验收条件，再开始实现。

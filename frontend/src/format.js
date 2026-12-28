@@ -61,6 +61,7 @@ export function targetMeta(status) {
     logging_in: ['正在登录目标站', 'warn'],
     login_required: ['目标站需要登录', 'warn'],
     login_failed: ['目标站登录失败', 'bad'],
+    mock: ['本地 Mock 模式', 'warn'],
   }
   return map[status] || ['目标站状态未知', 'warn']
 }

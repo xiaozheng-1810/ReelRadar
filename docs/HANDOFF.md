@@ -1,13 +1,40 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-28（用户确认精简：剩余工作压缩为 D1 打包 / D2 本地验收与安全检查 / D3 一份 README；M6-11 暂缓，已停止平台拉取；含 Git 工作规范 M6-36）
+> 快照时间：2026-12-28（D1 打包 onedir 已通过；剩余 D2 本地验收与安全检查 / D3 一份 README；M6-11 暂缓，已停止平台拉取；含 Git 工作规范 M6-36）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：`docs/m6-39-record-current-status`（从 `main` 522a1cd 创建的状态记录分支；提交/合并/推送后删除；当前 HEAD 以 `git log -1` 为准）。精简范围合并提交为 `522a1cd`。
+> 当前分支：`chore/d1-windows-onedir`（从 `main` `fdbc97f` 创建；D1 通过后按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并、推送并删除；当前 HEAD 以 `git log -1` 为准）。
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > Git 规范：见 `docs/GIT_WORKFLOW.md`（2026-12-28 用户确认）。所有改动走分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），提交用中文主题 + 中文正文，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
-> 当前本机运行状态：**已按用户要求停止平台视频拉取**；后端 8765 已停止（用户 10:46 要求，原后台任务终止；当前无监听、无项目后端进程），前端 5173 未运行；无活动任务/定时任务/自动化浏览器进程。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。**未获用户明确授权不重启后端、不访问目标站。**
-> 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3（最新 #3 ranked=10、dropped=10、suppressed_deleted_count=0）；Video 20 条（20 个不同 platform_video_id、无重复、无 `unknown_` 回退 ID），其中 **19 条活动、1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）在回收站**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；RankingItem 32、MetricHistory 22；`data/media/` 39 个磁盘文件 **583,837,819 字节**；`data/` 整目录 44 文件 584,231,480 字节；`_incoming` 为空；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25，应用状态最后为 `logged_in`（不代表平台当前允许查询）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
-> **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36、精简范围文档（M6-37 批次））完成；平台视频拉取已按用户要求停止，后端未运行。剩余执行范围见 `TASK_CHECKLIST.md` §6.6：D1 打包 onedir、D2 本地验收与安全检查、D3 一份 README（均不碰平台）；M6-38（180027 识别修复）为本地可选、待用户指定；M6-11 真实站删除保护暂缓、保持未勾选。完整状态与未完成清单见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
+> 当前本机运行状态：**已按用户要求停止平台视频拉取**；后端 8765 已停止（用户 10:46 要求，原后台任务终止；当前无监听、无项目后端进程），前端 5173 未运行；无活动任务/定时任务/自动化浏览器进程。`frontend/dist/index.html` 存在；D1 已产出 `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`（onedir 223 文件、约 149 MB）与 `desktop.spec`、`scripts/build_desktop.ps1`；`outputs/` 不存在。**未获用户明确授权不重启后端、不访问目标站。**
+> 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3（最新 #3 ranked=10、dropped=10、suppressed_deleted_count=0）；Video 20 条（20 个不同 platform_video_id、无重复、无 `unknown_` 回退 ID），其中 **19 条活动、1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）在回收站**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；RankingItem 32、MetricHistory 22；`data/media/` 39 个磁盘文件 **583,837,819 字节**；`data/` 整目录 42 文件 584,198,712 字节（SQLite 已关闭，仅 `app.db` 335,872 字节，无 `-wal/-shm` 残留）；`_incoming` 为空；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25，应用状态最后为 `logged_in`（不代表平台当前允许查询）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
+> **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36、精简范围文档（M6-37 批次））完成；平台视频拉取已按用户要求停止，后端未运行。执行范围见 `TASK_CHECKLIST.md` §6.6：**D1 打包 onedir 已于 2026-12-28 通过**（`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`）；剩余 D2 本地验收与安全检查、D3 一份 README（均不碰平台）；进度 181/219 已勾选（未完成 38 项，含 D2/D3、M6-38 与暂缓的 M6-11）；M6-38（180027 识别修复）为本地可选、待用户指定；M6-11 真实站删除保护暂缓、保持未勾选。完整状态与未完成清单见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
+
+### 2026-12-28 D1 打包 Windows onedir 程序（通过）
+```text
+批次：D1（并入 M6-18～M6-23）
+结果：通过
+分支：chore/d1-windows-onedir（从 main fdbc97f 创建；按规范提交、推送、--no-ff 合并 main 并删除）
+改动：
+  - desktop.spec：入口 backend/run_server.py；frontend/dist -> frontend_dist；收集 playwright/uvicorn 隐藏导入；onedir + console
+  - scripts/build_desktop.ps1：UTF-8 BOM；支持 -SkipFrontend / -CheckOnly；执行 PyInstaller --noconfirm --clean
+  - backend/run_server.py：--version、--self-check（只检查本地资源/Playwright 驱动/系统 Chrome about:blank，不访问目标站）；Mock 模式提示并禁用调度
+  - 显式本地 Mock 模式 CMM_MOCK_CRAWL=1 + CMM_MOCK_MEDIA_DIR（mock_video.mp4 + mock_cover.png）：不启动 Playwright、不访问目标站、不读取/写入目标站会话；Mock 下目标站登录/清除会话/结构探测返回 409；走原 persist_crawl_result/archive_file 入库
+  - frozen 模式不读取 .env；默认数据目录 %LOCALAPPDATA%\ChanmamaLiveManager
+  - 新增测试 backend/tests/test_mock_mode.py（5 项）、backend/tests/test_desktop_entry.py（1 项）
+验证：
+  - .venv\Scripts\python.exe -m pytest backend\tests -q -> 89 passed, 1 warning, 退出码 0
+  - npm.cmd run build -> 退出码 0
+  - powershell -ExecutionPolicy Bypass -File scripts\build_desktop.ps1 -SkipFrontend -> 退出码 0
+  - dist\ChanmamaLiveManager\ChanmamaLiveManager.exe 12,326,458 字节；223 文件约 149 MB；含 _internal\frontend_dist\index.html、_internal\playwright\driver\node.exe 与 package\cli.js；无 data/、app.db、.env、日志、会话或 MP4
+  - 复制到无源码 %TEMP%\cmm_d1_clean_check：--version 退出码 0；--self-check 退出码 0（frozen=true、data_dir=%LOCALAPPDATA%\ChanmamaLiveManager、static_dir=_internal\frontend_dist、系统 Chrome 159.0.8154.113、Playwright 驱动与 Chrome 启动成功）
+  - exe 启动（CMM_MOCK_CRAWL=1）-> /api/health ok=true、mock_crawl=true；自动打开 http://127.0.0.1:8765/；未登录 dashboard/settings/media 均 401；注册 200；目标站登录与结构探测 409
+  - Mock 抓取任务 #1 success、快照 #1：3 条 mock-local- 作品、6 条 downloaded 文件、search_response_count=0、无目标站会话；media 实际落盘（135,651 字节 MP4 ftyp / 27,417 字节 PNG）
+  - 系统 Chrome 打开 exe 前端：工作台/榜单/作品库显示 Mock 数据；详情本地视频播放 readyState=4、currentTime≈1.78s、360x640、error=null；console_errors=[]、bad_api_responses=[]；仪表盘显示“本地 Mock 模式”
+证据：work\d1_e2e_result.json（已脱敏会话令牌）、work\d1_e2e_library.png；临时目录与本次 %LOCALAPPDATA% 测试数据已清理
+正式 data/：只读核对未变（20 Video=19 活动+作品 #11 回收站；快照 #1/#2/#3；VideoFile 44；media 39 文件 583,837,819 字节；state.json 25,021 字节未动）
+下一批：D2 本地验收与安全检查（不碰平台）；D3 一份 README；M6-38 本地可选待用户指定
+风险/需要用户：未访问真实目标站；M6-11 真实站删除保护仍暂缓；D2/D3 未开始
+```
 
 ### 2026-12-28 当前工作状态记录（M6-39）
 - 核对：`main` = `origin/main` = `522a1cd`；工作区干净；8765/5173 无监听、无自动化浏览器；无活动抓取任务与定时任务。
@@ -303,7 +330,7 @@ bad_responses=[]
 
 当前没有真实手机号、密码、Cookie、Token 被写入源代码、README、测试、验证记录或 Git 跟踪文件。
 
-**2026-12-28 检查**：后端 `127.0.0.1:8765` 正在监听（PID 1672）；前端 `127.0.0.1:5173` 未运行，无 Vite 进程。需要试用时同一终端运行 `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1`；后端托管 `frontend/dist`，不需要 Vite。此前 M6-34 的隔离冒烟端口 8876/5174、临时数据目录与测试进程树均已停止并清理；`data/`、`.env`、`work/` 均不进入 Git。
+**2026-12-28 D1 检查**：后端 `127.0.0.1:8765` 已停止（无监听、无项目后端进程）；D1 的 exe 验证进程已退出；无自动化浏览器；`frontend/dist/index.html` 与 `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe` 存在。需要试用时同一终端运行 `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1`；后端托管 `frontend/dist`，不需要 Vite。此前 M6-34 的隔离冒烟端口 8876/5174、临时数据目录与测试进程树均已停止并清理；`data/`、`.env`、`work/` 均不进入 Git。
 
 ---
 
@@ -313,9 +340,9 @@ bad_responses=[]
 2. **图标包弃用警告**：`npm install` 提示 `lucide-vue-next@0.468.0` 已弃用，建议后续迁移到 `@lucide/vue`，但不阻塞当前构建。
 3. **目标站页面可能改版**：抓取器依赖当前 DOM 选择器与 CDN 请求行为；页面变化后会触发 `PAGE_STRUCTURE_CHANGED`，需要重新结构感知和更新选择器。
 4. **目标站会话可能过期**：`data/target_session/state.json` 仅用于本机恢复；2026-12-28 09:37 用户重新登录后有效，B10 任务 #4 结束时再次确认 `logged_in`；过期时在系统设置打开登录窗口，或用环境变量配置目标站凭据。
-5. **M6 打包尚未验证**：PyInstaller、Playwright 隐藏依赖、Windows 干净目录启动尚未执行；目前无 `desktop.spec`、`dist/`、`outputs/`。
+5. **D1 打包已验证，真实站验收仍未做**：PyInstaller onedir、Playwright 隐藏导入、无源码目录启动、`%LOCALAPPDATA%` 数据写入和 exe 内 Mock 入库/播放已于 2026-12-28 通过；`outputs/` 仍不存在；真实目标站访问与 M6-11 删除保护未做。
 6. **沙箱内 TestClient 测试会挂起（2026-12-25）**：沙箱内运行 pytest 时，Windows asyncio 本地 socketpair 会在 TestClient 启动阶段阻塞；在获准的非沙箱环境重跑后 B01 全部通过。后续遇到相同堆栈应在非沙箱环境复验（当前会话为 danger-full-access，无需审批）。
-7. **B11～B31 未做**：删除保护、风控停止验收、凭据扫描、日志脱敏、交付清理、打包与文档均待做；最终验收 14 项全部未勾。
+7. **精简后剩余工作**：D1 已完成；D2（风控停止 Mock 验收、凭据扫描、日志脱敏、未登录权限复核、交付清理）与 D3（一份 README）待做；M6-38 本地可选；M6-11 真实站删除保护暂缓。最终验收 14 项不再逐条复盘。
 8. **guest 登录误判修复已提交**：`214f414` 修复 `target_login._verify_target`；不要在未真实验证登录态时把状态标为 logged_in。
 9. **真实数据仍在正式 data/**：B08/B10 共 20 个作品与媒体是后续 B11 的测试对象，不要删除或提交；交付前按 M6-15/M6-31 另行清理。
 
@@ -349,9 +376,9 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 
 ## 8. 精简后的下一步执行顺序（2026-12-28 用户确认）
 
-> 详细验收条件以 `TASK_CHECKLIST.md` §6.6 为准；旧 M6-11～M6-31 的任务编号和历史记录保留，不再逐项执行。**所有 D 任务均不访问目标站、不恢复平台拉取、不重启后端。**
+> 详细验收条件以 `TASK_CHECKLIST.md` §6.6 为准；旧 M6-11～M6-31 的任务编号和历史记录保留，不再逐项执行。**所有 D 任务均不访问目标站、不恢复平台拉取；D2、D3 不启动正式后端**（D1 已通过，仅在无源码临时目录和 `%LOCALAPPDATA%` 隔离测试数据下以 Mock 模式启动过 exe；当前所有应用进程均已退出）。
 
-1. **D1 打包 Windows onedir 程序**（并入 M6-18～M6-23）
+1. **D1 打包 Windows onedir 程序**（已完成，2026-12-28；并入 M6-18～M6-23）
    - 编写 `desktop.spec`（入口 `backend/run_server.py`，`frontend/dist`→`frontend_dist`），收集 Playwright 隐藏导入。
    - 构建 `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`。
    - 复制到无源码临时目录启动：打开 `http://127.0.0.1:8765/`、注册登录、检查数据库/媒体写入 `%LOCALAPPDATA%\ChanmamaLiveManager`。
