@@ -195,6 +195,7 @@ TASK_CHECKLIST.md
    - 敏感权限/风控/删除/打包审查：`cmm-safety-review`
    - 测试/构建/打包/发布：`cmm-test-release`
 4. 检查现有实现、测试和任务状态，不重复造已存在的功能。
+5. 检查当前分支；按 `docs/GIT_WORKFLOW.md` 从最新 `main` 创建任务分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），不在 `main` 上直接提交。
 
 ### 实现过程中
 
