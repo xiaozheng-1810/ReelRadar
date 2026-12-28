@@ -1,14 +1,22 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-25
+> 快照时间：2026-12-28（状态记录；代码与数据仍为 2026-12-25 B09 完成时）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：`main`
-> 当前 HEAD：以 `git log -1` 为准
+> 当前分支：`main`；`origin/main` 同步在 `fe502e3`（`docs: complete M6-09 media file verification`），工作区干净
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
-> 当前工作区：B09 / M6-09 文件验收已通过（只读：10/10 视频与 10/10 封面 downloaded、大小与 SHA-256 一致、MP4 可播放、封面可显示；本次无失败项）。**正式 data/ 仍有 B08 的 10 个作品与约 438MB 媒体**（不得提交/不得删除）。8765 后端 PID 20812。
-> **当前状态：B01～B09 完成；M6 已完成 13 项（M6-01～M6-09、M6-32～M6-35），待完成 22 项；下一步 B10 / M6-10 二次抓取验收（同条件只再抓一次，核对不重复视频与新增/保留/移出/排名变化）。**
+> 当前本机运行状态：**后端 8765 与前端 5173 当前均未运行**（2026-12-28 检查无监听）；重新使用请运行 `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1`（后端托管已构建的 `frontend/dist`，无需 Vite）。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
+> 正式 `data/` 保留 B08/B09 真实产出：条件 1 条「M6-08 食品饮料真实抓取验收」、任务 #1（top_n=2）与 #2（top_n=10）均为 success、快照 #1/#2、10 个 Video、当前 video 10 + cover 10 文件均 downloaded、无 deleted_at、无失败文件；`data/media/` 20 个磁盘文件 437,977,720 字节、`_incoming` 为空；`data/` 整目录 25 文件 440,094,339 字节；`data/target_session/state.json` 25,019 字节、mtime 2026-12-25 17:36:21（会话是否仍有效未重新验证）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
+> **当前状态：B01～B09 完成；M6 已完成 13 项（M6-01～M6-09、M6-32～M6-35），待完成 22 项（M6-10～M6-31）；最终验收清单 14 项全部未勾选（多数依赖剩余 M6 证据）。总计 178/214 已勾选。下一步 B10 / M6-10 二次抓取验收（同条件再抓一次 top_n=10，对比快照 #2）。**
 
-### 最新批次交接（2026-12-25）
+### 2026-12-28 工作状态记录（未改代码、未执行新验证）
+- 检出：`main` = `origin/main` = `fe502e3`，工作区干净；无 stash、无本地标签。
+- 服务：8765 无监听、无项目 python/node 进程（此前 2026-12-25 的后端 PID 20812 已不存在）；如需试用请重新执行 `scripts\start_backend.ps1`。
+- 数据：`data/app.db`（270,336 字节，另有 wal/shm）仍有 1 个本地用户、1 个条件、2 个 success 任务/快照、10 个 Video、20 条当前 downloaded VideoFile；B09 已做只读验收（10/10 SHA-256 与大小一致、MP4 ftyp/moov/mdat、Chrome 可播放 10/10、封面可显示 10/10），本次未重跑。
+- 代码门禁沿用 2026-12-25 结果：全量 pytest **83 passed, 1 warning**；前端 build 已通过（dist 25 文件、无 .map）；本次未重跑。
+- 仍缺：B10～B31 与最终验收 14 项（见第 8、9 节）。M6-06 曾因游客页误判一度勾选，已由 `214f414` 修复（`target_login._verify_target` 拒绝游客页/`/login`/`180200 权限不足`），用户重新在应用可见登录窗口完成真实登录后于 `0c5a454` 正式通过。
+- 本轮仅更新本文件的状态记录，不勾选任何新任务。
+
+### 最新已通过批次交接（2026-12-25）
 ```text
 批次：B09 / M6-09
 结果：通过
@@ -38,7 +46,7 @@
 | 最终验收清单 | 交付前最终验收（独立于阶段任务） | 0 | 14 |
 | **总计** | 阶段任务 + 最终验收清单 | **178** | **36** |
 
-### 已完成提交
+### 已完成提交（早期基线）
 
 ```text
 6d0c971 feat: add batch delivery workflow skill
@@ -54,7 +62,24 @@ f70ee4a feat: complete M1 backend foundation and condition management
 d4488c7 chore: initialize project governance and backend skeleton
 ```
 
-> 本次提交主题：M6-01 后端单元测试验证记录。
+### M6-01～M6-09 提交（2026-12-25，已推送）
+
+```text
+fe502e3 docs: complete M6-09 media file verification
+140c15d docs: complete M6-08 real single-condition crawl verification
+d193a42 feat: persist search response count in snapshot summary
+8816154 docs: complete M6-07 schema probe verification
+0c5a454 docs: confirm M6-06 real login after verification fix
+214f414 fix: reject guest target pages as logged-in sessions
+227c8ae docs: complete M6-06 real target login verification
+a13e0bc docs: sync M6 handoff pointers after B05
+58e7928 docs: complete M6-05 local service smoke verification
+d28d52f docs: complete M6-04 frontend build verification
+adf4073 test: complete M6-03 Mock crawl integration coverage
+743e99e test: complete M6-02 API smoke coverage
+c331a92 test: expand API auth boundary and dashboard smoke coverage
+3b75cb5 docs: complete M6-01 backend test verification
+```
 
 ---
 
@@ -141,9 +166,12 @@ frontend/
 最近可复核验证（截至 2026-12-25）：
 
 ```text
-后端：71 passed, 1 warning（2026-12-25 M6-01 逐文件 12/12 + 全量 pytest）
-前端：npm run build 成功（2026-12-25 M6-33，1601 modules）
-M6-34：PowerShell -CheckOnly 与隔离端口实际启动冒烟通过（见 docs/VERIFICATION_LOG.md）
+后端：83 passed, 1 warning（2026-12-25 B06 登录校验修复后全量；M6-01 时为 71 passed）
+前端：npm run build 成功（2026-12-25 M6-04，npm.cmd ci 37 packages 0 vulnerabilities + build 2.10s；dist 25 文件无 .map）
+M6-05：隔离 CMM_DATA_DIR + 8891 端口，Playwright 浏览器冒烟 smoke_ok=true、errors=[]、bad_responses=[]
+M6-06：真实目标站登录（修复游客页误判后由用户在应用可见登录窗口完成）；M6-07：真实结构探测 200，版本 2026.12.25-0841
+M6-08：真实抓取 top_n=2 success 62.3s；top_n=10 success 203.3s（10 ranked，video/cover 各 10 成功，无风控）
+M6-09：只读文件验收 10/10 可播放、10/10 封面可显示、SHA-256 与大小一致
 ```
 
 构建结果：
@@ -205,27 +233,30 @@ bad_responses=[]
 - `.venv/`：项目 Python 虚拟环境，依赖已安装。
 - `frontend/node_modules/`：前端依赖。
 - `frontend/dist/`：已构建前端，M6 打包时作为静态资源。
-- `.env`：从 `.env.example` 复制的空白模板；真实凭据未写入。
-- `data/app.db`：本机开发 SQLite 数据库。
-- `data/target_session/state.json`：本机目标站会话；可能过期，属于敏感本地数据。
-- `data/media/`：本机媒体目录；真实受控测试临时文件已清理。
-- `work/`：探测、冒烟脚本和截图，全部为中间文件。
+- `.env`：从 `.env.example` 复制的空白模板；真实凭据未写入（`CMM_TARGET_PHONE`/`CMM_TARGET_PASSWORD` 为空）。
+- `data/app.db`（含 `-wal`/`-shm`）：本机 SQLite 数据库，现有 B08/B09 真实数据。
+- `data/target_session/state.json`：本机目标站会话；属于敏感本地数据，是否仍有效未在 2026-12-28 复核。
+- `data/media/`：B08/B09 真实媒体（20 个文件，437,977,720 字节）；`_incoming` 为空。
+- `work/`：探测、冒烟脚本、验收脚本与截图，全部为中间文件。
 - `.agents/skills`：项目内技能入口（指向 `skills/`）。
 
 当前没有真实手机号、密码、Cookie、Token 被写入源代码、README、测试、验证记录或 Git 跟踪文件。
 
-2026-12-25 上下文快照时，`main` 与 `origin/main` 同步，工作区在 M6-01 提交后保持干净。后端 `127.0.0.1:8765` 正在监听（PID 26096）；前端 Vite 开发服务器 `127.0.0.1:5173` 正在监听（Node PID 25844，启动包装进程 PID 16504）。上一轮启动验收已确认后端 `/api/health`、前端首页和 Vite `/api/health` 代理均返回 200。M6-34 的隔离冒烟端口 8876/5174、临时数据目录和测试进程树已停止并清理；`data/`、`.env`、`work/` 均不进入 Git。
+**2026-12-28 检查**：后端 `127.0.0.1:8765` 与前端 `127.0.0.1:5173` 均无监听，无相关 python/node 进程。2026-12-25 曾运行的后端 PID 20812 已不存在。需要试用时同一终端运行 `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1`；后端托管 `frontend/dist`，不需要 Vite。此前 M6-34 的隔离冒烟端口 8876/5174、临时数据目录与测试进程树均已停止并清理；`data/`、`.env`、`work/` 均不进入 Git。
 
 ---
 
 ## 6. 已知警告与风险
 
-1. **Starlette TestClient 警告**：当前测试使用 `httpx` 与 TestClient，出现 1 条弃用警告；不影响 71 项测试通过。
+1. **Starlette TestClient 警告**：当前测试使用 `httpx` 与 TestClient，出现 1 条弃用警告；不影响 83 项测试通过。
 2. **图标包弃用警告**：`npm install` 提示 `lucide-vue-next@0.468.0` 已弃用，建议后续迁移到 `@lucide/vue`，但不阻塞当前构建。
 3. **目标站页面可能改版**：抓取器依赖当前 DOM 选择器与 CDN 请求行为；页面变化后会触发 `PAGE_STRUCTURE_CHANGED`，需要重新结构感知和更新选择器。
 4. **目标站会话可能过期**：`data/target_session/state.json` 仅用于本机恢复；过期时在系统设置打开登录窗口，或用环境变量配置目标站凭据。
-5. **M6 打包尚未验证**：PyInstaller、Playwright 隐藏依赖、Windows 干净目录启动尚未执行。
-6. **沙箱内 TestClient 测试会挂起（2026-12-25）**：沙箱内运行 pytest 时，Windows asyncio 本地 socketpair 会在 TestClient 启动阶段阻塞；在获准的非沙箱环境重跑后 B01 全部通过。后续遇到相同堆栈应在非沙箱环境复验。
+5. **M6 打包尚未验证**：PyInstaller、Playwright 隐藏依赖、Windows 干净目录启动尚未执行；目前无 `desktop.spec`、`dist/`、`outputs/`。
+6. **沙箱内 TestClient 测试会挂起（2026-12-25）**：沙箱内运行 pytest 时，Windows asyncio 本地 socketpair 会在 TestClient 启动阶段阻塞；在获准的非沙箱环境重跑后 B01 全部通过。后续遇到相同堆栈应在非沙箱环境复验（当前会话为 danger-full-access，无需审批）。
+7. **B10～B31 未做**：二次抓取差异、删除保护、风控停止验收、凭据扫描、日志脱敏、交付清理、打包与文档均待做；最终验收 14 项全部未勾。
+8. **guest 登录误判修复已提交**：`214f414` 修复 `target_login._verify_target`；不要在未真实验证登录态时把状态标为 logged_in。
+9. **真实数据仍在正式 data/**：B08 的 10 个作品与媒体是后续 B10/B11 的测试对象，不要删除或提交；交付前按 M6-15/M6-31 另行清理。
 
 ---
 
@@ -257,14 +288,22 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 
 ## 8. M6 下一步执行顺序
 
-M6-01～M6-09 与 M6-32～M6-35 已完成（B01～B09）；其余 M6 待办仍以 `TASK_CHECKLIST.md` 为准。恢复后先读取 M6，再按以下顺序执行：
+M6-01～M6-09 与 M6-32～M6-35 已完成（B01～B09）；其余 M6 待办（M6-10～M6-31）仍以 `TASK_CHECKLIST.md` 为准。恢复后先读取 M6，再按以下顺序执行：
 
-1. **M6-02～M6-05 自动化测试与 Mock 集成（已完成）**
-   - 已勾选，可跳过。
+0. **B10 / M6-10 二次抓取验收（下一步）** — 同条件「M6-08 食品饮料真实抓取验收」再抓一次 top_n=10，与快照 #2 对比：不重复建 Video，正确产生新增/保留/移出/排名变化。
+   - **B11 / M6-11 删除保护** — 软删除 1 条作品后再抓一次，确认回收站状态不自动恢复、榜单显示删除抑制。
+   - **B12 / M6-12 风控停止** — 仅用测试环境模拟 429/验证码/权限不足（不访问真实站），任务立即停止、错误码/中文提示正确、无后续请求。
+   - **B13～B17 / M6-13～M6-17** — 凭据扫描、日志脱敏复核、交付数据清理（`outputs` 目前不存在）、权限复核、README 数据备份说明。
+   - **B18～B24 / M6-18～M6-24** — `desktop.spec`、Playwright 依赖、onedir 构建、干净目录首次启动、打包写入 `%LOCALAPPDATA%\ChanmamaLiveManager`、打包抓取/播放、可选 onefile。
+   - **B25～B31 / M6-25～M6-31** — README 总览、安装开发说明、使用说明、配置说明、打包说明、风控合规说明、发布检查。
+   - **最终验收 14 项** — 按 `docs/M6_EXECUTION_PLAN.md` 第 8 节 G01～G04 复盘。
+
+1. **M6-02～M6-05 自动化测试与 Mock 集成（已完成，可跳过）**
    - API 冒烟、TestClient 权限边界、Mock Crawler 成功/失败/取消路径、干净安装后的前端构建、隔离本地服务冒烟均已通过并勾选。
-2. **M6-06～M6-12 真实受控验收**
-   - 复核登录、结构感知、单条件前 10 条、文件保存、二次抓取差异、删除保护、风控停止。
-   - 如会话过期，先人工完成登录；不要打印或写入凭据。
+2. **M6-06～M6-12 真实受控验收（M6-06～M6-09 已完成；剩余 M6-10～M6-12）**
+   - 已完成：真实登录、结构感知、top_n=2→10 真实抓取、文件验收。
+   - 待做：二次抓取差异（B10）、删除保护（B11）、风控停止（B12）。
+   - 如会话过期，先由用户在应用可见登录窗口重新登录；不要打印或写入凭据。
 3. **M6-13～M6-17 安全与数据清理**
    - 扫描源码、构建产物、日志、测试数据。
    - 清理测试账号、会话、媒体和临时日志。
@@ -334,8 +373,8 @@ M6-01～M6-09 与 M6-32～M6-35 已完成（B01～B09）；其余 M6 待办仍�
 
 ### 9.6 恢复顺序与已知阻塞
 
-1. B01～B09 已完成（最后一批 B09 / M6-09 文件验收：10/10 视频可播放、10/10 封面可显示、大小与 SHA-256 一致）；下一步从 B10 / M6-10 二次抓取验收开始。
-2. 继续 M6-08～M6-12 真实页面受控验收；每批只做一次，出现 403/429、验证码、登录失效或页面改版立即停止。
+1. B01～B09 已完成（最后一批 B09 / M6-09 文件验收：10/10 视频可播放、10/10 封面可显示、大小与 SHA-256 一致）；**下一步从 B10 / M6-10 二次抓取验收开始**。
+2. 继续 M6-10～M6-12 真实/模拟受控验收；每批只做一次，出现 403/429、验证码、登录失效或页面改版立即停止。
 3. 完成 M6-13～M6-17 安全、权限、脱敏和交付数据清理。
 4. 按 M6-18～M6-24 编写 `desktop.spec`、构建 onedir，并在无源码目录验证 exe。
 5. 最后完成 M6-25～M6-31 文档、配置、打包、风控说明和发布检查。
