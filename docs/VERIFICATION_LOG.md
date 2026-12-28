@@ -222,3 +222,16 @@
 - 改动：新增 `docs/GIT_WORKFLOW.md`；`AGENTS.md` 强制入口增加 Git 规范；`DEVELOPMENT_CONSTITUTION.md` 第八条增加分支要求；`docs/HANDOFF.md` 增加规范入口；`TASK_CHECKLIST.md` 新增 M6-36 并更新统计。
 - 验证：规范在 `docs/m6-36-git-workflow-convention` 分支提交，经 `--no-ff` 合并到 `main` 后删除；分支与合并记录见 `git log`；工作区干净。
 - 后续：从 `main` 创建 `docs/m6-10-second-crawl-verify` 分支执行 B10 重试（同条件只抓一次）。
+
+
+### 2026-12-28 · B10 / M6-10 二次抓取验收（重试通过）
+- 分支：`docs/m6-10-second-crawl-verify`（从 `main` 83106e0 创建）；用户已确认并执行新的 Git 工作规范（M6-36）。首轮阻塞记录保留在上一节：任务 #3 `TARGET_LOGIN_REQUIRED`，未重试。
+- 预检：用户 2026-12-28 09:37 通过应用可见登录窗口重新登录；`/api/target/status` 返回 `logged_in`（`has_state=true`、`updated_at=2026-12-28T01:37:28Z`）；后端 PID 1672、`/api/health` ok=true；无活动任务；未修改条件 #1 或运行参数（`top_n=10`、5–12 秒、下载视频与封面）。
+- 验证命令：`.venv\Scripts\python.exe work\b10_second_crawl.py` → **退出码 0**。
+- 抓取：唯一一次 `POST /api/conditions/1/crawl` → 任务 #4（queued → running → success）；完整耗时 **159.3 秒**（DB started→finished 159.2 秒）；`top_n=10`、`status=success`、`error_code=null`、`risk_detected=false`、`progress=100`、`ranked=10`、`summary.top_n=10`、`previous_snapshot_id=2`、`total_results=4800`、`search_response_count=2`。抓取日志 24 条，拟人等待 9 条（5.5、6.1、6.6、9.0、9.2、9.3、10.1、10.3、11.3 秒，均 5–12 秒），无 warning/error。
+- 快照差异（只读 `work/b10_verify_result.py`、`work/b10_ranking_detail.py`）：快照 #3 `ranked=10`，快照 #2 `/api/ranking` 最新快照与数据库一致；`ranked` 全部为 `change_type=new`、`previous_rank=null`，`dropped=10` 条均 `rank=null`、`previous_rank=1..10`、`change_type=dropped`；`new_count=10`、`retained_count=0`、`dropped_count=10`、`moved_up=0`、`moved_down=0`、`suppressed_*=0`。快照 #3 共 20 条 RankingItem（10 ranked + 10 dropped）。前 10 与快照 #2 的 10 条 `video_id` 和 `platform_video_id` 交集均为 0，说明本次榜单完全轮换；旧作品未被删除、只是不在最新前十。
+- 判重：视频总数从 10 增至 20，distinct `(platform, platform_video_id)` 20，重复分组空，`unknown_` 回退 ID 0，deleted videos 0；Video 仍是 20 条、未重复建同一平台视频。
+- 文件：VideoFile 共 44 行（含旧记录）；当前文件 video 20 + cover 20 共 40 条均 `downloaded` 且磁盘存在、大小与 64 位 SHA-256 全量流式一致；仅 5 个共享路径（视频 15/16 封面按 SHA-256 复用，另一条 `duplicate_of_video_id=15`；视频 1/2 各沿用旧路径的 non-current 记录）；磁盘 `data/media/` 39 个文件、**583,837,819 字节**；当前 video 合计 **583,280,244 字节**、cover 合计 **568,119 字节**；`_incoming` 为空。
+- 其他只读验证：当前快照 API `/api/ranking` 返回 snapshot #3、`ranked=10`、`dropped=10`，`history` 含 #1/#2/#3；任务 #4 日志 24 条；目标站设置保持 `logged_in`（updated_at 2026-12-28T01:47:26Z）；`MetricHistory` 22 行（快照 #1/#2/#3 分别 2/10/10，只追加）。无 active job。
+- 自动化测试：`.venv\Scripts\python.exe -m pytest backend\tests\test_library.py -q` → **6 passed, 1 warning**，退出码 0（其中 `test_two_snapshots_produce_new_retained_dropped_and_rank_changes` 覆盖 retained 2/dropped 1/moved_up 1/moved_down 1；真实本次无 retained/升降样本，未用测试冒充真实结果）。
+- 结论：真实二次抓取成功、未触发风控；不重复建 Video、新增/保留/移出/排名变化与快照差异字段核对一致（本次实际仅 new 10 + dropped 10）。M6-10 勾选；不进入 B11。
