@@ -235,3 +235,11 @@
 - 其他只读验证：当前快照 API `/api/ranking` 返回 snapshot #3、`ranked=10`、`dropped=10`，`history` 含 #1/#2/#3；任务 #4 日志 24 条；目标站设置保持 `logged_in`（updated_at 2026-12-28T01:47:26Z）；`MetricHistory` 22 行（快照 #1/#2/#3 分别 2/10/10，只追加）。无 active job。
 - 自动化测试：`.venv\Scripts\python.exe -m pytest backend\tests\test_library.py -q` → **6 passed, 1 warning**，退出码 0（其中 `test_two_snapshots_produce_new_retained_dropped_and_rank_changes` 覆盖 retained 2/dropped 1/moved_up 1/moved_down 1；真实本次无 retained/升降样本，未用测试冒充真实结果）。
 - 结论：真实二次抓取成功、未触发风控；不重复建 Video、新增/保留/移出/排名变化与快照差异字段核对一致（本次实际仅 new 10 + dropped 10）。M6-10 勾选；不进入 B11。
+
+
+### 2026-12-28 · M6-37 精简交付范围（文档/治理）
+- 用户指示：对剩余 20 项左右工作“精简精简”；确认可省略/合并的部分，保留最少必要交付。
+- 改动（仅文档/治理，无业务代码、无数据修改）：`TASK_CHECKLIST.md` 新增 §6.6，把原 M6-11～M6-31 的 21 项待办压缩为 D1 打包、D2 本地验收与安全检查、D3 一份 README；旧编号逐项标注并入/省略/暂缓并保留历史勾选；新增本地可选 `M6-38`（识别平台 `code=180027` 为风控停止并补 Mock 测试，待用户指定）；`docs/HANDOFF.md` 同步新范围/停止状态/下一步；`docs/M6_EXECUTION_PLAN.md` 下一批指针改为精简范围；`AGENTS.md` 入口同步。
+- 省略：M6-24 可选 onefile；旧 M6-25～M6-31 六篇拆分文档；最终验收 14 项逐条复盘。暂缓：M6-11 真实站删除保护（用户已要求停止平台拉取；平台前次返回 `code=180027` 自动化读取提示；作品 #11 留在回收站）。保留：全部历史勾选、真实站阻塞记录、单元测试覆盖但不冒充真实验收。
+- 验证：文档改动 `git diff --check` 通过；未启动后端、未访问目标站、未恢复平台拉取；分支 `docs/m6-37-simplify-delivery-scope` 按规范 `--no-ff` 合并 main 后删除并推送。
+- 精简后执行范围：**D1 打包 Windows onedir 程序；D2 本地验收与安全检查；D3 一份 README 与交付整理**。三项全部不需要访问目标站。
