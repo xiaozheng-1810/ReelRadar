@@ -1,12 +1,23 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-28（状态记录；代码与数据仍为 2026-12-25 B09 完成时）
+> 快照时间：2026-12-28（B10 / M6-10 二次抓取阻塞记录；代码仍为 2026-12-25 B09 完成时）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
 > 当前分支：`main`；已与 `origin/main` 同步（当前 HEAD 以 `git log -1` 为准），工作区干净；2026-12-28 状态记录提交 `2e46811` 已推送（后续对同一文件的推送到位修正/哈希引用修正也已推送；推送曾因 github.com:443 连接超时/重置失败多次，网络恢复后成功）
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
-> 当前本机运行状态：**后端 8765 与前端 5173 当前均未运行**（2026-12-28 检查无监听）；重新使用请运行 `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1`（后端托管已构建的 `frontend/dist`，无需 Vite）。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
+> 当前本机运行状态：**后端 8765 正在运行**（2026-12-28 B10 启动，PID 1672，`/api/health` ok=true、frontend_built=true），前端 5173 未运行；后端直接托管已构建的 `frontend/dist`，无需 Vite。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
 > 正式 `data/` 保留 B08/B09 真实产出：条件 1 条「M6-08 食品饮料真实抓取验收」、任务 #1（top_n=2）与 #2（top_n=10）均为 success、快照 #1/#2、10 个 Video、当前 video 10 + cover 10 文件均 downloaded、无 deleted_at、无失败文件；`data/media/` 20 个磁盘文件 437,977,720 字节、`_incoming` 为空；`data/` 整目录 25 文件 440,094,339 字节；`data/target_session/state.json` 25,019 字节、mtime 2026-12-25 17:36:21（会话是否仍有效未重新验证）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
-> **当前状态：B01～B09 完成；M6 已完成 13 项（M6-01～M6-09、M6-32～M6-35），待完成 22 项（M6-10～M6-31）；最终验收清单 14 项全部未勾选（多数依赖剩余 M6 证据）。总计 178/214 已勾选。下一步 B10 / M6-10 二次抓取验收（同条件再抓一次 top_n=10，对比快照 #2）。**
+> **当前状态：B01～B09 完成；M6 已完成 13 项（M6-01～M6-09、M6-32～M6-35），待完成 22 项（M6-10～M6-31）；最终验收清单 14 项全部未勾选。总计 178/214 已勾选。B10 / M6-10 二次抓取阻塞：2026-12-28 任务 #3 以 `TARGET_LOGIN_REQUIRED` 停止，未生成新快照；需用户在「系统设置」重新登录目标站后人工重试一次，再对比快照 #2。**
+
+### 2026-12-28 B10 / M6-10 阻塞交接
+```text
+批次：B10 / M6-10
+结果：阻塞（未通过）
+改动：无业务代码改动；验收驱动 work/b10_second_crawl.py、基线 work/b10_before.json、核对脚本 work/b10_verify_failure.py（均 Git 忽略）
+验证：.venv\Scripts\python.exe work\b10_second_crawl.py → 退出码 1；唯一一次 POST /api/conditions/1/crawl → 任务 #3，6.1 秒后 failed，error_code=TARGET_LOGIN_REQUIRED，risk_detected=false
+证据：快照仍为 #1/#2；Videos 仍 10；当前 video/cover 各 10 downloaded；无活动任务；data/media 20 文件 437,977,720 字节未变
+下一批：不能进入 B11；需用户先在应用可见登录窗口重新登录目标站，再人工重试 M6-10 一次并对比快照 #2
+风险/需要用户：目标站会话已失效（data/target_session/state.json 仍为 2026-12-25 17:36:21 的旧文件）；禁止自动重试
+```
 
 ### 2026-12-28 工作状态记录（未改代码、未执行新验证）
 - 检出：记录开始时 `main` = `origin/main` = `fe502e3`（B09 完成时）；本轮提交后 `main` 与 `origin/main` 同步（以 `git log -1` 为准），工作区干净；无 stash、无本地标签。

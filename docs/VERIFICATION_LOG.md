@@ -206,3 +206,12 @@
   - `work/b09_api_detail.py`：`GET /api/videos` 10 条 + `GET /api/videos/{id}` 都有 `files.video/cover` 的 status/size_bytes/sha256/error 字段；10 条均 downloaded，`failed_items=[]`。
 - 失败项：本次 B08 全部成功（`video_failed=0`、`cover_failed=0`），无真实失败项可核对；失败中文原因路径由已有单元测试覆盖：`backend/tests/test_library.py::test_hash_duplicate_reuses_file_and_failed_download_keeps_current`（`archive_file` 写 `error_message`）与 `backend/tests/test_crawler.py`（下载失败/文件头校验错误文案）。全量后端 83 passed（本次未改代码，沿用 B08 验证）。
 - 备注：媒体位于 `data/media/{1..10}/`，任何文件未改动、未删除；`data/media/_incoming` 为空。B09 未调用抓取接口。
+
+
+### 2026-12-28 · B10 / M6-10 二次抓取验收（阻塞，未通过）
+- 改动：无业务代码改动；新增被 Git 忽略的验收驱动 `work/b10_second_crawl.py`、基线 `work/b10_before.json`、失败核对脚本 `work/b10_verify_failure.py`。文档记录本次阻塞，`M6-10` 保持 `[ ]`。
+- 预检：重启 8765 后端（PID 1672，`/api/health` ok=true、frontend_built=true）；条件 #1「M6-08 食品饮料真实抓取验收」`filters={category:食品饮料}` 未变、无活动任务；`runtime_options` 为 `top_n=10`、`min_delay_seconds=5`、`max_delay_seconds=12`、`download_video=true`、`download_cover=true`；抓取前基线保存快照 #2 的 10 条排名与文件信息。
+- 验证命令：`.venv\Scripts\python.exe work\b10_second_crawl.py`（退出码 1）。
+- 结果：唯一一次 `POST /api/conditions/1/crawl` 入队任务 #3（queued → running）；约 6.1 秒后在“打开目标页面并检查登录状态”阶段失败，`status=failed`、`error_code=TARGET_LOGIN_REQUIRED`、`risk_detected=false`、`progress=12`、`stage=已停止`、`ranked_count=0`、`summary={}`；中文提示“目标站点登录已失效，请到「系统设置」重新登录蝉妈妈”。`TargetLoginRequired` 分支把 `AppSetting.target_session_status` 更新为 `login_required`（updated_at 2026-12-28T01:34:28Z）。任务日志只有“开始执行抓取任务 / 打开目标筛选页面 / 目标站点登录已失效…”，无敏感字段。
+- 数据复核（只读 `work/b10_verify_failure.py`、`work/b10_post_files_check.py`）：jobs = #1/#2 success + #3 failed；snapshots 仍只有 #1/#2（无新快照）；Videos 仍 10、无 deleted_at；当前 VideoFile 仍 cover 10 + video 10 downloaded，全部文件记录 24 条；无 queued/running 任务；`data/media/` 20 文件 437,977,720 字节未变；会话文件仍为 25,019 字节、mtime 2026-12-25 17:36:21（未被本次失败改动）。`data/` 总大小变化仅为 `app.db-wal`，不是媒体或作品变化。
+- 停止依据：项目红线——登录失效立即停止、禁止自动重试；本次未重试、未进入 B11。下一步需用户先在应用可见登录窗口重新登录目标站。
