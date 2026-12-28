@@ -243,3 +243,10 @@
 - 省略：M6-24 可选 onefile；旧 M6-25～M6-31 六篇拆分文档；最终验收 14 项逐条复盘。暂缓：M6-11 真实站删除保护（用户已要求停止平台拉取；平台前次返回 `code=180027` 自动化读取提示；作品 #11 留在回收站）。保留：全部历史勾选、真实站阻塞记录、单元测试覆盖但不冒充真实验收。
 - 验证：文档改动 `git diff --check` 通过；未启动后端、未访问目标站、未恢复平台拉取；分支 `docs/m6-37-simplify-delivery-scope` 按规范 `--no-ff` 合并 main 后删除并推送。
 - 精简后执行范围：**D1 打包 Windows onedir 程序；D2 本地验收与安全检查；D3 一份 README 与交付整理**。三项全部不需要访问目标站。
+
+
+### 2026-12-28 · M6-39 记录当前工作状态（文档/治理）
+- 用户指示：记录当前工作状态和没有完成的工作，并提交推送。
+- 只读核对（未启动后端、未访问目标站、未改业务代码/数据）：`main` = `origin/main` = `522a1cd`，工作区干净；8765/5173 无监听、无自动化浏览器；DB jobs #1/#2/#4 success、#3/#5/#6 failed；快照 #1/#2/#3；Video 20（19 活动 + #11 回收站：`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）；VideoFile 44（当前 40 均 downloaded）、RankingItem 32、MetricHistory 22；`data/media/` 39 文件 583,837,819 字节；`data/` 44 文件 584,231,480 字节；无 queued/running 任务、无 ScheduledTask；`frontend/dist/index.html` 存在；无 `desktop.spec`、`dist/`、`outputs/`；README 29 行。
+- 改动：新增 `docs/CURRENT_STATUS.md`（状态、运行环境、数据、构建产物、历史验证、未完成 D1/D2/D3 + M6-38 + 暂缓 M6-11、阻塞与下一步）；同步 `docs/HANDOFF.md` 头部分支/数据/状态与恢复入口；本记录。**未改代码、未勾选任何任务。**
+- 验证：`git diff --check` 通过；分支 `docs/m6-39-record-current-status` 提交后按规范推送并 `--no-ff` 合并 main 后删除。
