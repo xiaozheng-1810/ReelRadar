@@ -2,7 +2,7 @@
 
 > 快照时间：2026-12-28（状态记录；代码与数据仍为 2026-12-25 B09 完成时）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：`main`；已与 `origin/main` 同步（当前 HEAD 以 `git log -1` 为准），工作区干净；2026-12-28 状态记录提交 `2e46811` / `20ea9e3` / `31a925e` 已推送（推送曾因 github.com:443 连接超时/重置失败多次，网络恢复后成功）
+> 当前分支：`main`；已与 `origin/main` 同步（当前 HEAD 以 `git log -1` 为准），工作区干净；2026-12-28 状态记录提交 `2e46811` 已推送（后续对同一文件的推送到位修正/哈希引用修正也已推送；推送曾因 github.com:443 连接超时/重置失败多次，网络恢复后成功）
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > 当前本机运行状态：**后端 8765 与前端 5173 当前均未运行**（2026-12-28 检查无监听）；重新使用请运行 `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1`（后端托管已构建的 `frontend/dist`，无需 Vite）。`frontend/dist/index.html` 存在；`dist/` 下尚无 PyInstaller 产物；无 `desktop.spec`；`outputs/` 不存在。
 > 正式 `data/` 保留 B08/B09 真实产出：条件 1 条「M6-08 食品饮料真实抓取验收」、任务 #1（top_n=2）与 #2（top_n=10）均为 success、快照 #1/#2、10 个 Video、当前 video 10 + cover 10 文件均 downloaded、无 deleted_at、无失败文件；`data/media/` 20 个磁盘文件 437,977,720 字节、`_incoming` 为空；`data/` 整目录 25 文件 440,094,339 字节；`data/target_session/state.json` 25,019 字节、mtime 2026-12-25 17:36:21（会话是否仍有效未重新验证）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
