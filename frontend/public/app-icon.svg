@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="app-icon-title app-icon-desc">
+  <title id="app-icon-title">归领素材雷达应用图标</title>
+  <desc id="app-icon-desc">深炭圆角底上的橙色雷达扫描环、暖白色播放三角与右上方的金色信号亮点。</desc>
+  <defs>
+    <linearGradient id="app-icon-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#272a32"/>
+      <stop offset="1" stop-color="#111216"/>
+    </linearGradient>
+    <linearGradient id="app-icon-beam" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#f26b3a"/>
+      <stop offset="1" stop-color="#ffc98b"/>
+    </linearGradient>
+    <radialGradient id="app-icon-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd166" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 圆角底板：沿用应用深炭侧栏色，并保留一圈极淡的内描边 -->
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#app-icon-bg)"/>
+  <rect x="25" y="25" width="462" height="462" rx="115" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- 雷达：淡橙内环、右上开口的橙色主环、指向亮点的扫描指针 -->
+  <g fill="none" stroke-linecap="round">
+    <circle cx="250" cy="270" r="110" stroke="#f26b3a" stroke-opacity="0.26" stroke-width="12"/>
+    <path d="M 411.1 310.2 A 166 166 0 1 1 337.9 129.2" stroke="#f26b3a" stroke-width="30"/>
+    <path d="M 314.7 226.4 L 392.5 173.8" stroke="url(#app-icon-beam)" stroke-width="24"/>
+  </g>
+
+  <!-- 金色信号亮点：雷达扫描到的“素材目标” -->
+  <circle cx="425.7" cy="151.4" r="46" fill="url(#app-icon-glow)"/>
+  <circle cx="425.7" cy="151.4" r="24" fill="#ffd166"/>
+
+  <!-- 中心播放标记：暖白配色，圆角描边让三角更饱满 -->
+  <path d="M 228 218 L 316 270 L 228 322 Z" fill="#fff7ef" stroke="#fff7ef" stroke-width="22" stroke-linejoin="round"/>
+</svg>
