@@ -284,3 +284,15 @@
   - 本记录。
 - 验证：`git diff --check` 退出码 0；文档交叉搜索确认当前范围内不再把 D3、M6-38 列为待办；未运行 pytest/前端构建/打包（无代码变更，沿用 D1 的 89 passed 与构建证据）。
 - 结论：**范围压缩完成**；当前唯一必做项为 D2 打包交付收尾；M6-38 不做；M6-11 暂缓。未改代码/数据、未启动服务、未访问目标站。
+
+### 2026-12-30 · M6-38 平台 180027 风控识别优化
+- 分支：`fix/m6-38-risk-180027-detection`（从 `main` `89cdea4` 创建；按规范提交、推送、`--no-ff` 合并并删除）。
+- 用户要求：前天已被平台风控识别，恢复并完成风控识别优化，同时继续压缩冗杂开发工作。
+- 改动：
+  - `backend/app/services/crawler.py`：新增 `AUTOMATION_RISK_CODE=180027`、自动化读取提示标记与 `_is_automation_risk`；`_on_response` 对 `/v1/live/search` 的 180027/自动化读取提示写入 `_risk_signal`（只保留 code/msg 截断/url，不存完整响应体或凭据）；`_raise_if_login_or_risk` 在检查点抛 `RiskControl("平台检测到自动化读取，任务已停止，未自动重试，请人工确认")`；既有 403/429/180200/验证码路径保持不变。
+  - `backend/app/services/target_login.py`：登录/结构探测阶段同步识别 180027 与自动化读取提示、403/429 风控，停止且不保存会话，给出中文提示。
+  - `backend/tests/test_crawler.py`：新增 180027 入站识别且后续正常响应不覆盖风控信号、无 180027 的自动化读取提示也按风控处理两条回归；`backend/tests/test_target_login.py`：新增登录后 180027 不保存会话一条回归。
+  - 文档：TASK_CHECKLIST、AGENTS、CURRENT_STATUS、HANDOFF、M6_EXECUTION_PLAN、本记录同步；当前剩余为 M6-38（已完成本地验证）+ D2 打包交付收尾；M6-11 暂缓。
+- 验证：`.venv\Scripts\python.exe -m pytest backend\tests -q` → **92 passed, 1 warning**（退出码 0）；`git diff --check` 退出码 0。
+- 边界：未访问目标站、未重启正式后端、未改正式 `data/`；未改前端（沿用现有 RISK_CONTROL 提示与人工确认重试弹窗）。
+- 结论：**M6-38 通过本地自动化验证并勾选**；真实站行为未验证、平台当前是否解除风控未知。

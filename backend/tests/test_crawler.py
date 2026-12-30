@@ -229,6 +229,51 @@ def test_response_listener_keeps_risk_signal_even_after_later_responses():
     crawler.cleanup_incoming()
 
 
+def test_response_listener_flags_180027_as_risk_control():
+    crawler = TargetCrawler(RuntimeOptions(), job_id=910)
+    crawler._on_response(
+        SimpleNamespace(
+            url="https://sucai-api.chanmama.com/v1/live/search",
+            status=200,
+            json=lambda: {
+                "code": 180027,
+                "msg": "检测到当前操作包含批量或自动化读取产品数据的行为，请使用官方接口",
+            },
+        )
+    )
+    assert crawler._risk_signal is not None
+    assert crawler._risk_signal["code"] == 180027
+    assert crawler.search_responses[-1]["code"] == 180027
+
+    # 风控后的正常响应不能把已有风控信号覆盖掉。
+    crawler._on_response(
+        SimpleNamespace(
+            url="https://sucai-api.chanmama.com/v1/live/search",
+            status=200,
+            json=lambda: {"code": 0, "msg": "success"},
+        )
+    )
+    with pytest.raises(RiskControl) as exc_info:
+        crawler._raise_if_login_or_risk(FakePage())
+    message = str(exc_info.value)
+    assert "平台检测到自动化读取" in message
+    assert "任务已停止" in message
+    assert "未自动重试" in message
+    assert "请人工确认" in message
+    crawler.cleanup_incoming()
+
+
+def test_automation_warning_message_without_180027_is_risk_control():
+    crawler = TargetCrawler(RuntimeOptions(), job_id=911)
+    crawler.search_responses = [
+        {"status": 200, "code": 0, "msg": "检测到批量或自动化读取产品数据的行为，已限制访问"},
+    ]
+    with pytest.raises(RiskControl) as exc_info:
+        crawler._raise_if_login_or_risk(FakePage())
+    assert "未自动重试" in str(exc_info.value)
+    crawler.cleanup_incoming()
+
+
 def test_download_media_respects_cancel_event(tmp_path: Path):
     crawler = TargetCrawler(RuntimeOptions(), job_id=905)
     cancel_event = threading.Event()
