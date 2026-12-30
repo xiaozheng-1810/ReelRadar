@@ -324,3 +324,9 @@
 - 干净目录 `%TEMP%\cmm_m642_clean_check`：`--version` 退出码 0；`--self-check` 退出码 0（`frozen=true`、前端资源/Playwright 驱动/Chrome 启动正常）；隔离数据目录 Mock 启动后 `/api/health` 返回 `ok=true`/`mock_crawl=true`/`frontend_built=true`，随后进程停止、8765 无监听。
 - `dist\ChanmamaLiveManager\` 无 `data/`、`app.db`、`.env`、会话、日志或媒体；临时文件与 `%TEMP%\cmm_m642_*` 已清理。
 - 结论：交付 exe 已包含 M6-38/M6-41/M6-42；未访问目标站、未改正式 `data/`。
+
+### 2026-12-30 · 最终状态同步
+- 用户要求梳理项目并推送；核对 `main` = `origin/main` = `dfac805`，工作区干净；任务清单当前范围 D1/M6-38/M6-41/M6-42/D2 全部勾选，M6-11 暂缓未勾选。
+- 仅修正过期状态文档：CURRENT_STATUS/HANDOFF 当前分支改为 `main`、打包 exe 描述更新为最新交付（12,336,186 字节、2026-12-30 11:58:18）；TASK_CHECKLIST §6.6 当前范围、交付依据与退出条件补入 M6-41/M6-42 并标注当前范围内无剩余开发项。
+- 验证：`git diff --check` 退出码 0；未改代码/数据、未启动服务、未访问目标站。
+- 结论：当前范围内工作全部完成，交付 exe 含 M6-38/M6-41/M6-42；M6-11 真实站删除保护验收保持暂缓、不阻塞交付。

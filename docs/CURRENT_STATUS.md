@@ -1,8 +1,8 @@
 # 当前工作状态
 
 > 记录时间：2026-12-30（M6-42 真实抓取本地保护闸门完成；未改正式数据、未访问目标站）
-> 当前分支：`feature/m6-42-real-crawl-gate`（按规范 `--no-ff` 合并到 `main` 并删除；以 `git log -1` 为准）
-> 当前 HEAD：以 `git log -1` 为准；本次开发前 `main` 为 `ad53e73 合并：D2 打包交付收尾`
+> 当前分支：`main`（最终状态已合并并推送 `origin/main`；以 `git log -1` 为准）
+> 当前 HEAD：以 `git log -1` 为准；M6-42 合并后 `main` 基线为 `ac1c1b7 合并：M6-42 真实抓取本地保护闸门`
 
 ## 1. 一句话状态
 
@@ -54,12 +54,12 @@
 
 ## 6. 未完成的工作（按精简后的当前执行范围）
 
-> 完成状态唯一来源为 `TASK_CHECKLIST.md`（§6.6）；2026-12-30：**D1、M6-38、M6-41、D2 均已完成**；D3 并入 D2（不再单列执行）；M6-11 暂缓、不阻塞交付。旧 M6-11～M6-31 保留编号与历史记录，不再逐项执行。**当前交付物：`dist\ChanmamaLiveManager\` 与根目录 `README.md`。**
+> 完成状态唯一来源为 `TASK_CHECKLIST.md`（§6.6）；2026-12-30：**D1、M6-38、M6-41、M6-42、D2 均已完成**；D3 并入 D2（不再单列执行）；M6-11 暂缓、不阻塞交付。旧 M6-11～M6-31 保留编号与历史记录，不再逐项执行。**当前交付物：`dist\ChanmamaLiveManager\` 与根目录 `README.md`。**
 
 | 编号 | 工作 | 状态 | 完成门槛（简述） |
 |---|---|---|---|
 | **D1** | 打包 Windows onedir 程序 | **已完成（2026-12-28）** | 已交付 `desktop.spec`、`scripts/build_desktop.ps1`、`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`；干净目录启动、自动打开 8765、注册登录、数据写 `%LOCALAPPDATA%\ChanmamaLiveManager`、Mock 入库与本地播放均已验证并勾选 |
-| **D2** | 打包交付收尾（原 D2+D3 合并） | **已完成（2026-12-30）** | 复用了全量后端 pytest 93 passed 证据；重新打包 exe（含 M6-38/M6-41）；根目录 README 已完成；`dist\ChanmamaLiveManager\` 干净且路径明确 |
+| **D2** | 打包交付收尾（原 D2+D3 合并） | **已完成（2026-12-30）** | 复用全量后端测试证据；交付 exe 已重新打包（含 M6-38/M6-41/M6-42）；根目录 README 已完成；`dist\ChanmamaLiveManager\` 干净且路径明确 |
 | **D3** | 一份 README 与交付整理 | **已并入 D2，不再单列执行** | 保留编号作追溯 |
 | **M6-38** | 平台 `180027` 风控识别修复 | **已完成（2026-12-30）** | 已识别 `/v1/live/search` 的 `code=180027` 及自动化读取提示，按 `RiskControl` 停止、`risk_detected=True`、中文提示、不自动重试；补 Mock 回归测试，全量后端测试 92 passed（未访问目标站） |
 | **M6-41** | 风控后暂停关联定时任务 | **已完成（2026-12-30）** | `RiskControl` 分支暂停同条件下 `enabled=True` 的定时任务（`next_run_at=None`），其他条件不受影响；再 tick 不会自动入队；全量后端测试 93 passed |
