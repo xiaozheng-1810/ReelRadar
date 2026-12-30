@@ -29,7 +29,7 @@
 ## 4. 构建产物状态
 
 - `frontend/dist/index.html`：存在（D1 构建时为最新生产构建，25 文件、无 `.map`）。
-- `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`：**存在（2026-12-30 10:07 重新构建）**，12,328,725 字节；onedir 266 个文件、约 158.6 MB；`_internal/frontend_dist/index.html`、`_internal/playwright/driver/node.exe`、`_internal/playwright/driver/package/cli.js` 均存在；无 `data/`、`app.db`、`.env`、日志、会话或 MP4；已确认包含 M6-38/M6-41 风控逻辑。
+- `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`：**存在（2026-12-30 11:58 重新构建，含 M6-38/M6-41/M6-42）**，12,336,186 字节；onedir 266 个文件；`_internal/frontend_dist/index.html`、`_internal/playwright/driver/node.exe`、`_internal/playwright/driver/package/cli.js` 均存在；无 `data/`、`app.db`、`.env`、日志、会话或 MP4；已确认包含 M6-38/M6-41 风控逻辑与 M6-42 闸门配置/错误码。
 - `desktop.spec`：存在（入口 `backend/run_server.py`，`frontend/dist`→`frontend_dist`，收集 Playwright/uvicorn 隐藏导入，onedir + console）。
 - `scripts/build_desktop.ps1`：存在（UTF-8 BOM，支持 `-SkipFrontend`、`-CheckOnly`）。
 - `outputs/`：**不存在**（按范围不要求新建；交付路径为 `dist\ChanmamaLiveManager\` 与根目录 `README.md`）。
@@ -76,7 +76,7 @@
 
 ## 8. 下一步
 
-1. M6-42 已完成并通过本地验证；**重新打包之前交付的 exe 仍为旧版本（不含 M6-42）**，如需交付包含 M6-42 的打包版，需在 D2 基础上重新执行 `scripts\build_desktop.ps1 -SkipFrontend` 并验证。
+1. M6-42 已完成并通过本地验证，交付 exe 已重新构建并包含 M6-42（2026-12-30 11:58:18，12,336,186 字节）；干净目录 `--version`/`--self-check` 与隔离 Mock `/api/health` 快速验证通过，临时目录已清理。
 2. M6-11 保持暂缓、不阻塞交付；恢复真实站访问需用户明确授权。
 3. 未经授权不重启正式后端、不恢复平台拉取、不触碰 M6-11 真实站验收。
 
