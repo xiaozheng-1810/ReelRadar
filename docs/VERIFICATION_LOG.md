@@ -331,8 +331,8 @@
 - 验证：`git diff --check` 退出码 0；未改代码/数据、未启动服务、未访问目标站。
 - 结论：当前范围内工作全部完成，交付 exe 含 M6-38/M6-41/M6-42；M6-11 真实站删除保护验收保持暂缓、不阻塞交付。
 
-### 2026-12-30 · M6-43 真实抓取 3 条与本地功能复验（阻塞）
-- 分支：`docs/m6-43-three-video-live-smoke`（受阻分支，**未合并、未推送**）。
+### 2026-12-30 · M6-43 真实抓取 3 条与本地功能复验（项目 data/ 首次阻塞）
+- 分支：`docs/m6-43-three-video-live-smoke`（记录首次阻塞时未合并、未推送；后续已在打包版完成并合并到 `main`，见下方“打包版真实抓取 3 条成功”）。
 - 授权与范围：用户明确要求“上号拉3条视频 然后你本地测试测试功能?”；不新增业务代码，不触碰 M6-11 真实站删除保护验收。
 - 预检：备份正式 `data/app.db`（SQLite 完整性 `ok`，与当前库一致）与目标站会话到 `work\real_crawl_backup_20261230_132218\`；正式后端 `/api/health` 为 `ok=true`、`mock_crawl=false`、`data_dir` 指向项目 `data\`；目标站会话 `logged_in/has_state=true`；`runtime.top_n=10`、延迟 5–12 秒；闸门 `allowed=true`；无活动任务/定时任务；`.env` 中目标站账号/密码为空（只检查是否存在非空值，不输出内容）。
 - 真实尝试（仅一次）：设置 `top_n=3`（不改条件 #1 的筛选字段/指纹），向条件 #1 发起一次 `POST /api/conditions/1/crawl` → HTTP 200、任务 #7 入队；任务在「打开目标筛选页」阶段失败：`TARGET_LOGIN_REQUIRED`、`risk_detected=false`、`downloaded_items=0`、`snapshot=null`，错误信息“目标站点登录已失效，请到「系统设置」重新登录蝉妈妈”。**未重试**；目标站会话文件大小/mtime 未变；未新增视频、媒体或快照。事后已恢复 `top_n=10`，应用目标站状态为 `login_required`，闸门为 `MIN_INTERVAL`（任务 #7 于 13:25:04 结束，60 分钟窗口约至 14:25:04 +08）。
@@ -340,3 +340,12 @@
 - 隔离 Mock E2E（`work\m643_mock_e2e.py`，独立端口 8776 + `%TEMP%\cmm_m643_mock_*`，自动停服清理）：**38 项检查全部通过**，含注册/登录、未登录 401、Mock 目标站保护 409、创建条件、`top_n=3` 手动抓取任务成功、3 条视频 + 3 张封面下载与 `ftyp`/PNG 校验、第二次手动抓取生成新快照（Mock 每次生成新随机 ID）、定时任务立即可执行（最终 9 条视频、3 个快照、9 MP4 + 9 封面）、软删除/回收站/恢复、定时任务创建/启用、CSV 导出、浏览器登录与视频播放（`readyState=4`、360×640、`currentTime≈1.80s`）、无 console/API 错误；临时目录与 8776 进程已清理。注意：**Mock 每次生成新视频 ID，不能用于证明真实 ID 判重或软删除后再次真实抓取不恢复**；这两项由 `backend/tests/test_library.py` 的 6 项单元测试覆盖（6 passed, 1 warning）。
 - 全量后端：`.venv\Scripts\python.exe -m pytest backend\tests -q` → **104 passed, 1 warning**（退出码 0）；未改业务代码、未重新打包。
 - 结论：**真实新视频 0 条，M6-43 未完成并保持未勾选**；正式库仍为 20 条 Video（19 活跃 + 1 回收站，作品 #11 未动），快照仍为 #3；后端 8765 与隔离端口 8776 均已停止。下一步需用户在「系统设置」重新登录目标站，等本地最小间隔结束后再明确发起，禁止自动重试。
+
+### 2026-12-30 · M6-43 打包版真实抓取 3 条成功（完成）
+- 背景：用户已重新登录**打包版 exe**（`dist\ChanmamaLiveManager\ChanmamaLiveManager.exe`，PID 12416，监听 8765，数据目录 `%LOCALAPPDATA%\ChanmamaLiveManager`；目标站 `logged_in`，会话 mtime 13:36:22）。此前项目 `data/` 的记录为保存会话失效阻塞（任务 #7，`TARGET_LOGIN_REQUIRED`），本次未改写该项目 `data/` 目录下的目标站会话。
+- 备份：`work\packaged_backup_20261230_133748\`（`app.db` 204,800 字节，完整性 `ok`；`target_state.json` 23,326 字节），均在 Git 忽略的 `work/` 下，不进入提交。
+- 执行（唯一一次）：在打包版 API 创建条件 #1「M6-43 真实抓取 3 条」`{category: 食品饮料}`；设置 `min_delay_seconds=5`、`max_delay_seconds=12`、`generate video/cover=true`、`top_n=3`；对条件 #1 只发起一次 `POST /api/conditions/1/crawl` → HTTP 200，任务 #1（13:38:26–13:39:08 +08，约 42 秒）`success`、`risk_detected=false`、`total_items=3`、`downloaded_items=3`；日志：打开目标筛选页、读取 3 条候选（结果总数约 4800）、第 1/2/3 条完成，2 次列表响应、拟人等待 7.6 秒/9.9 秒；未重试；执行后 `top_n` 恢复 10。
+- 真实结果：快照 #1 `top_n=3`、ranked=3、new=3、retained=0、dropped=0、video_downloaded=3、cover_downloaded=3、video_failed=0、cover_failed=0、total_results=4800、search_response_count=2；Video 3 条，3 个不同 `platform_video_id`（伊利奶粉直播间，无删除）；VideoFile 6 行全部 `downloaded`（3 MP4 + 3 WebP 封面，共约 24.5 MB），6 个文件大小与 SHA-256 与数据库一致、MP4 `ftyp` 与 WebP 头有效、全部位于打包版 `media/`；回收站 0、定时任务 0。
+- 本地功能复验（打包版真实数据，无 Mock）：API + 浏览器（1440×900）检查工作台、条件、任务 #1 详情（成功、3 条、快照提示、拟人等待日志）、榜单（伊利奶粉直播间）、作品库 3 条（视频已存/封面已存）、回收站为空、定时任务为空、设置页（`top_n=10`、目标站已登录、显示 60 分钟最小间隔提示）；3 条视频均实际播放到 `readyState=4`（时长约 48.8/36.5/31.0 秒；尺寸 720×1280/540×960/720×1280；`error=null`），无 console/page/API 错误。证据：`work\m643_packaged_live_run.json`、`work\m643_packaged_data_check.json`（19 项检查全 true）、`work\m643_packaged_browser.json`、`work\m643_shots_packaged\`（均被 Git 忽略，不提交）。
+- 回归：全量 `.venv\Scripts\python.exe -m pytest backend\tests -q` → **104 passed, 1 warning**（退出码 0）；`test_library.py` 6 passed；此前隔离端口 8776 的 Mock E2E 38 项通过（覆盖登录、条件、抓取、入库、软删除/恢复、定时任务、导出等）；未改业务代码、未重新打包。
+- 结论：**M6-43 真实抓取 3 条完成并勾选**；本次任务 #1 成功后未再发起第二次抓取；项目 `data/` 仍为 20 条（19 活跃 + 1 回收站，作品 #11 未动）、3 个历史快照，用户当前界面对应的打包版数据为 3 条视频/快照 #1。M6-11 真实站删除保护验收仍未执行、保持暂缓；本次真实抓取通过本地保护闸门（60 分钟最小间隔/每日上限未触发额外限制）。分支 `docs/m6-43-three-video-live-smoke` 记录已合并并推送 `main`。
