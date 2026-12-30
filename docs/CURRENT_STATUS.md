@@ -1,12 +1,12 @@
 # 当前工作状态
 
-> 记录时间：2026-12-30（M6-41 风控后暂停关联定时任务完成；未改正式数据、未访问目标站）
-> 当前分支：`fix/m6-41-pause-schedules-on-risk`（按规范 `--no-ff` 合并到 `main` 并删除；以 `git log -1` 为准）
-> 当前 HEAD：以 `git log -1` 为准；本次开发前 `main` 为 `1e87d69 合并：M6-38 平台 180027 风控识别优化`
+> 记录时间：2026-12-30（D2 打包交付收尾完成；未改正式数据、未访问目标站）
+> 当前分支：`chore/d2-delivery-wrapup`（按规范 `--no-ff` 合并到 `main` 并删除；以 `git log -1` 为准）
+> 当前 HEAD：以 `git log -1` 为准；本次收尾前 `main` 为 `d46c9a5 合并：M6-41 风控停止后暂停关联定时任务`
 
 ## 1. 一句话状态
 
-项目核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36、精简范围文档（M6-37 批次））已完成；**D1 打包 Windows onedir 已通过**（`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`），**平台视频拉取已停止**，后端未运行。**M6-38 风控识别优化已完成（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）；M6-41 补齐风控后自动暂停同条件已启用的定时任务。** 之后只剩 **D2 打包交付收尾（原 D2+D3 合并，含重新打包以带上两项风控修复）**；M6-11 真实站删除保护保持暂缓、不阻塞交付。
+项目核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36、精简范围文档（M6-37 批次））已完成；**D1 打包 Windows onedir 已通过**（`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`），**平台视频拉取已停止**，后端未运行。**M6-38 风控识别优化已完成（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）；M6-41 补齐风控后自动暂停同条件已启用的定时任务；D2 打包交付收尾已完成（重新打包 exe、最小 README、交付目录确认）。** 当前范围内的 D1、M6-38、M6-41、D2 均已通过；**M6-11 真实站删除保护保持暂缓、不阻塞交付**。
 
 ## 2. 本机运行状态
 
@@ -29,11 +29,11 @@
 ## 4. 构建产物状态
 
 - `frontend/dist/index.html`：存在（D1 构建时为最新生产构建，25 文件、无 `.map`）。
-- `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`：**存在**，12,326,458 字节；onedir 223 个文件、约 149 MB；`_internal/frontend_dist/index.html`、`_internal/playwright/driver/node.exe`、`_internal/playwright/driver/package/cli.js` 均存在；无 `data/`、`app.db`、`.env`、日志、会话或 MP4。
+- `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`：**存在（2026-12-30 10:07 重新构建）**，12,328,725 字节；onedir 266 个文件、约 158.6 MB；`_internal/frontend_dist/index.html`、`_internal/playwright/driver/node.exe`、`_internal/playwright/driver/package/cli.js` 均存在；无 `data/`、`app.db`、`.env`、日志、会话或 MP4；已确认包含 M6-38/M6-41 风控逻辑。
 - `desktop.spec`：存在（入口 `backend/run_server.py`，`frontend/dist`→`frontend_dist`，收集 Playwright/uvicorn 隐藏导入，onedir + console）。
 - `scripts/build_desktop.ps1`：存在（UTF-8 BOM，支持 `-SkipFrontend`、`-CheckOnly`）。
-- `outputs/`：**不存在**（D2/D3 再整理交付目录）。
-- 根目录 `README.md`：仍为原版（约 29 行、1,749 字节），尚未扩写为 D3 的一份完整 README。
+- `outputs/`：**不存在**（按范围不要求新建；交付路径为 `dist\ChanmamaLiveManager\` 与根目录 `README.md`）。
+- 根目录 `README.md`：已更新为最小可用说明（启动、使用流程、数据目录与备份、环境变量、打包/自检、风控红线、故障排查）。
 
 ## 5. 最近验证证据
 
@@ -54,12 +54,12 @@
 
 ## 6. 未完成的工作（按精简后的当前执行范围）
 
-> 完成状态唯一来源为 `TASK_CHECKLIST.md`（§6.6）；2026-12-30：**M6-38、M6-41 已完成本地验证**；之后只剩 **D2 打包交付收尾**（需重新打包以带上风控修复）；D3 并入 D2（不再单列执行）；M6-11 暂缓、不阻塞交付。旧 M6-11～M6-31 保留编号与历史记录，不再逐项执行。
+> 完成状态唯一来源为 `TASK_CHECKLIST.md`（§6.6）；2026-12-30：**D1、M6-38、M6-41、D2 均已完成**；D3 并入 D2（不再单列执行）；M6-11 暂缓、不阻塞交付。旧 M6-11～M6-31 保留编号与历史记录，不再逐项执行。**当前交付物：`dist\ChanmamaLiveManager\` 与根目录 `README.md`。**
 
 | 编号 | 工作 | 状态 | 完成门槛（简述） |
 |---|---|---|---|
 | **D1** | 打包 Windows onedir 程序 | **已完成（2026-12-28）** | 已交付 `desktop.spec`、`scripts/build_desktop.ps1`、`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`；干净目录启动、自动打开 8765、注册登录、数据写 `%LOCALAPPDATA%\ChanmamaLiveManager`、Mock 入库与本地播放均已验证并勾选 |
-| **D2** | 打包交付收尾（原 D2+D3 合并，唯一必做） | 未开始 | 复用现有 pytest 证据（已覆盖 429 停止、未登录 401 等红线，不新增专项）；根目录一份最小可用 README（打包版/开发启动、数据目录与备份、打包命令、风控红线、故障排查）；确认 `dist\ChanmamaLiveManager\` 内无测试数据/凭据且交付路径明确（不要求新建 `outputs/`） |
+| **D2** | 打包交付收尾（原 D2+D3 合并） | **已完成（2026-12-30）** | 复用了全量后端 pytest 93 passed 证据；重新打包 exe（含 M6-38/M6-41）；根目录 README 已完成；`dist\ChanmamaLiveManager\` 干净且路径明确 |
 | **D3** | 一份 README 与交付整理 | **已并入 D2，不再单列执行** | 保留编号作追溯 |
 | **M6-38** | 平台 `180027` 风控识别修复 | **已完成（2026-12-30）** | 已识别 `/v1/live/search` 的 `code=180027` 及自动化读取提示，按 `RiskControl` 停止、`risk_detected=True`、中文提示、不自动重试；补 Mock 回归测试，全量后端测试 92 passed（未访问目标站） |
 | **M6-41** | 风控后暂停关联定时任务 | **已完成（2026-12-30）** | `RiskControl` 分支暂停同条件下 `enabled=True` 的定时任务（`next_run_at=None`），其他条件不受影响；再 tick 不会自动入队；全量后端测试 93 passed |
@@ -69,15 +69,15 @@
 
 ## 7. 已知阻塞与风险
 
-- 目标平台此前对抓取会话的 `/v1/live/search` 返回 HTTP 200、`code=180027`，提示“检测到当前操作包含批量或自动化读取产品数据的行为……属于数据抓取行为……”。该信号未被现有抓取器识别为风控，任务显示 `PAGE_STRUCTURE_CHANGED`（等待 `.card-item` 超时）；页面卡片 0、显示“暂无数据”。用户已要求停止平台视频拉取，**恢复真实站访问需用户明确授权并先处理该识别问题**。
+- 目标平台此前对抓取会话的 `/v1/live/search` 返回 HTTP 200、`code=180027`，提示“检测到当前操作包含批量或自动化读取产品数据的行为……属于数据抓取行为……”。旧版本未识别该信号；**M6-38 已修复为按 `RISK_CONTROL` 立即停止、写 `risk_detected=True`、不自动重试，M6-41 已补齐暂停同条件定时任务**。但该修复仅通过本地自动化验证，**恢复真实站访问仍需用户明确授权**，且平台当前是否解除风控未知。
 - 本地历史产物与真实 `data/`（含 20 条作品、作品 #11 回收站状态、媒体 583,837,819 字节）不得提交或删除；D2 收尾时只检查交付目录，不能把正式数据带入。
 - M6-11 历史尝试分支 `docs/m6-11-delete-protection-verify`（及远端同名分支）保留，未合并到 `main`。
 
 ## 8. 下一步
 
-1. **执行唯一必做项 D2 打包交付收尾**：重新打包 exe（带上 M6-38/M6-41）→ 临时目录冒烟 → 补一份最小 README → 确认交付目录干净。
-2. M6-38、M6-41 已完成本地验证；M6-11 保持暂缓。
-3. 在用户明确授权前不重启正式后端、不恢复平台拉取、不触碰 M6-11 真实站验收。
+1. 当前范围内工作已全部完成；交付物为 `dist\ChanmamaLiveManager\`（含 M6-38/M6-41 的重新打包 exe）与根目录 `README.md`。
+2. M6-11 保持暂缓、不阻塞交付；恢复真实站访问需用户明确授权。
+3. 未经授权不重启正式后端、不恢复平台拉取、不触碰 M6-11 真实站验收。
 
 ## 9. 恢复上下文先读
 

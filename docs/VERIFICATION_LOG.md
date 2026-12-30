@@ -303,3 +303,10 @@
 - 改动：`backend/app/services/jobs.py` 新增 `_pause_risk_schedules`，`RiskControl` 分支暂停同条件所有 `enabled=True` 的定时任务（`enabled=False`、`next_run_at=None`），失败信息追加“已暂停该条件关联的定时任务（N 个），需人工确认后手动启用”；其他条件定时任务不受影响。`backend/tests/test_jobs.py` 新增 `test_risk_control_pauses_enabled_schedules_for_same_condition`。
 - 验证：`.venv\Scripts\python.exe -m pytest backend\tests -q` → **93 passed, 1 warning**（退出码 0）。
 - 边界：未访问目标站、未改正式 `data/`；手动重试仍需 `confirm_risk=true`，定时任务需人工重新启用。
+
+### 2026-12-30 · D2 打包交付收尾（重新打包 + README + 交付目录确认）
+- 分支：`chore/d2-delivery-wrapup`（从 `main` `d46c9a5` 创建；按规范 `--no-ff` 合并并删除）。
+- 改动：重新打包 exe（含 M6-38/M6-41）；根目录 `README.md` 更新为最小可用说明（打包版/开发启动、使用流程、数据目录与 `app.db`+`media/` 备份、环境变量、打包/自检、风控红线、故障排查）；同步任务清单与状态文档。
+- 验证：`scripts\build_desktop.ps1 -CheckOnly` 退出码 0；`scripts\build_desktop.ps1 -SkipFrontend` 退出码 0，生成 `dist\ChanmamaLiveManager\ChanmamaLiveManager.exe` 12,328,725 字节（2026-12-30 10:07:35，晚于 M6-41 源码），onedir 266 文件约 158.6 MB；PyInstaller 归档只读核对确认包内 `app.services.crawler`/`target_login` 含 `180027` 与“平台检测到自动化读取”，`app.services.jobs` 含“已暂停该条件关联的定时任务”；复制到 `%TEMP%\cmm_d2_clean_check` 后 `--version` 退出码 0、`--self-check` 退出码 0（`frozen=true`、前端资源/Playwright 驱动/Chrome 启动均正常）；隔离数据目录 `CMM_MOCK_CRAWL=1` 启动后 `/api/health` 返回 `ok=true`、`mock_crawl=true`、`frontend_built=true`，随后进程停止、8765 无监听；`dist\ChanmamaLiveManager\` 无 `data/`、`app.db`、`.env`、会话、日志或媒体；README 引用路径均存在且无敏感词；临时目录已清理。
+- 沿用全量后端 pytest 93 passed（2026-12-30，含 M6-38/M6-41 回归）。
+- 结论：**D2 通过并勾选**；当前范围内 D1、M6-38、M6-41、D2 全部完成；未访问目标站、未改正式 `data/`。
