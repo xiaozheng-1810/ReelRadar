@@ -1,19 +1,25 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-30（M6-40 再次压缩范围：唯一必做项为 D2 打包交付收尾，原 D2+D3 合并；M6-38 移出本次交付；M6-11 暂缓、不阻塞交付；平台拉取已停止）
+> 快照时间：2026-12-30（M6-38 风控识别优化已恢复并完成本地验证；之后只剩 D2 打包交付收尾；M6-11 暂缓、不阻塞交付；平台拉取已停止）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：`docs/m6-40-compress-delivery-scope`（范围压缩后按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并、推送并删除；当前 HEAD 以 `git log -1` 为准）。
+> 当前分支：`fix/m6-38-risk-180027-detection`（按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并、推送并删除；当前 HEAD 以 `git log -1` 为准）。
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > Git 规范：见 `docs/GIT_WORKFLOW.md`（2026-12-28 用户确认）。所有改动走分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），提交用中文主题 + 中文正文，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
 > 当前本机运行状态：**已按用户要求停止平台视频拉取**；后端 8765 已停止（用户 10:46 要求，原后台任务终止；当前无监听、无项目后端进程），前端 5173 未运行；无活动任务/定时任务/自动化浏览器进程。`frontend/dist/index.html` 存在；D1 已产出 `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`（onedir 223 文件、约 149 MB）与 `desktop.spec`、`scripts/build_desktop.ps1`；`outputs/` 不存在。**未获用户明确授权不重启后端、不访问目标站。**
 > 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3（最新 #3 ranked=10、dropped=10、suppressed_deleted_count=0）；Video 20 条（20 个不同 platform_video_id、无重复、无 `unknown_` 回退 ID），其中 **19 条活动、1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）在回收站**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；RankingItem 32、MetricHistory 22；`data/media/` 39 个磁盘文件 **583,837,819 字节**；`data/` 整目录 42 文件 584,198,712 字节（SQLite 已关闭，仅 `app.db` 335,872 字节，无 `-wal/-shm` 残留）；`_incoming` 为空；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25，应用状态最后为 `logged_in`（不代表平台当前允许查询）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
-> **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36）完成；平台视频拉取已按用户要求停止，后端未运行。执行范围见 `TASK_CHECKLIST.md` §6.6：**D1 打包 onedir 已于 2026-12-28 通过**（`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`）；**当前唯一必做项为 D2 打包交付收尾（原 D2+D3 合并）**：复用现有 pytest 证据、补一份最小 README、确认交付目录干净；**M6-38 已移出本次交付范围（不做）**；**M6-11 真实站删除保护暂缓、不阻塞交付**。完整状态与未完成清单见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
+> **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36）完成；平台视频拉取已按用户要求停止，后端未运行。执行范围见 `TASK_CHECKLIST.md` §6.6：**D1 打包 onedir 已于 2026-12-28 通过**（`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`）；**M6-38 风控识别优化已恢复并完成本地验证（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）**；之后只剩 **D2 打包交付收尾（原 D2+D3 合并）**：复用现有 pytest 证据、补一份最小 README、确认交付目录干净；**M6-11 真实站删除保护暂缓、不阻塞交付**。完整状态与未完成清单见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
+
+### 2026-12-30 恢复并完成 M6-38 风控识别优化
+- 用户反馈“前天就被风控识别了，风控优化还是做吧”，并再次要求压缩冗杂开发工作。
+- 实现：`backend/app/services/crawler.py` 识别 `/v1/live/search` 的 `code=180027` 及“自动化读取/批量读取/批量或自动化/数据抓取行为”类提示 → 写 `_risk_signal` 并在关键等待点抛 `RiskControl`（中文提示“平台检测到自动化读取，任务已停止，未自动重试，请人工确认”）；`backend/app/services/target_login.py` 在登录/结构探测阶段同步识别 180027/403/429 风控，不保存会话。任务层沿用现有 `RiskControl` → `risk_detected=True`、不自动重试。
+- 测试：`backend/tests/test_crawler.py` 新增 180027 与自动化提示两条回归；`backend/tests/test_target_login.py` 新增登录后 180027 不保存会话一条回归。`.venv\Scripts\python.exe -m pytest backend\tests -q` → **92 passed, 1 warning**（退出码 0）；`git diff --check` 退出码 0。
+- 边界：未访问目标站、未重启正式后端、未改正式 `data/`；不涉及前端改动。分支 `fix/m6-38-risk-180027-detection`。
 
 ### 2026-12-30 再次压缩交付范围（M6-40）
 - 用户要求“后续的工作还是太冗杂了 能减少的再压缩减少一点”。
 - 最终范围：**D1 已完成；唯一必做项 D2 打包交付收尾（原 D2 本地验收与安全检查 + D3 一份 README 与交付整理合并）**。D3 并入 D2，不再单列执行。
 - D2 收尾只做三件事：① 复用现有自动化验证（pytest 已覆盖 429 风控停止、未登录 401 等红线；无代码变更不重跑，有变更只跑相关测试；不再新增 429/验证码/权限不足 Mock 专项、日志哨兵专项、凭据扫描专项）；② 根目录一份最小可用 README（打包版/开发启动二选一、数据目录与 `app.db`+`media/` 备份、打包命令、风控与数据红线、故障排查入口）；③ 确认交付目录 `dist\ChanmamaLiveManager\` 存在且不含 `data/`、`app.db`、`.env`、会话、日志、媒体；不要求新建 `outputs/`。
-- M6-38（180027 识别修复）**移出本次交付范围，不做**；M6-11 真实站删除保护保持暂缓、不阻塞交付；不访问目标站、不重启正式后端、不改正式 `data/`。
+- 当时的结论是 M6-38 移出本次交付范围、不做；**2026-12-30 用户随后要求恢复并已完成（见上方 M6-38 记录）**。M6-11 真实站删除保护保持暂缓、不阻塞交付；不访问目标站、不重启正式后端、不改正式 `data/`。
 - 改动：仅文档（`TASK_CHECKLIST.md` §6.6 与旧编号标注、`AGENTS.md`、`docs/CURRENT_STATUS.md`、`docs/HANDOFF.md`、`docs/M6_EXECUTION_PLAN.md`、`docs/VERIFICATION_LOG.md`）；无业务代码/数据变更。
 
 ### 2026-12-28 D1 打包 Windows onedir 程序（通过）
@@ -383,19 +389,20 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 
 ## 8. 精简后的下一步执行顺序（2026-12-28 用户确认）
 
-> 详细验收条件以 `TASK_CHECKLIST.md` §6.6 为准（2026-12-30 M6-40 再次压缩）。旧 M6-11～M6-31 的任务编号和历史记录保留，不再逐项执行。**不访问目标站、不恢复平台拉取、不重启正式后端、不改正式 `data/`**。
+> 详细验收条件以 `TASK_CHECKLIST.md` §6.6 为准（2026-12-30：M6-38 恢复并完成，之后只剩 D2）。旧 M6-11～M6-31 的任务编号和历史记录保留，不再逐项执行。**不访问目标站、不恢复平台拉取、不重启正式后端、不改正式 `data/`**。
 
 1. **D1 打包 Windows onedir 程序**（已完成，2026-12-28；并入 M6-18～M6-23）。
-2. **D2 打包交付收尾**（原 D2+D3 合并，唯一必做项）：
+2. **M6-38 风控识别优化**（已完成，2026-12-30）：识别 `code=180027` 与自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试；本地测试 92 passed。
+3. **D2 打包交付收尾**（原 D2+D3 合并，之后唯一剩余项）：
    - 复用现有 pytest 证据（已覆盖 429 停止、未登录 401 等红线；无代码变更不重跑，有变更只跑相关测试）；不再新增 429/验证码/权限不足 Mock 专项、日志哨兵专项、凭据扫描专项。
    - 根目录一份最小可用 README：打包版启动或本地开发启动二选一、数据目录与 `app.db`+`media/` 备份、打包命令、风控与数据红线、故障排查入口。
    - 确认交付目录 `dist\ChanmamaLiveManager\ChanmamaLiveManager.exe` 存在且不含 `data/`、`app.db`、`.env`、会话、日志、媒体；不要求新建 `outputs/`。
 
 **已并入/省略**：原 D3 并入 D2；M6-24 可选 onefile、旧 M6-25～M6-31 六篇拆分文档、最终验收 14 项逐条复盘均不再做。
-**已移出本次交付范围**：`M6-38`（`180027` 识别修复）不做；保留编号作追溯。
+**已完成**：`M6-38`（`180027` 识别修复）已恢复并完成本地验证。
 **暂缓、不阻塞交付**：M6-11 真实站删除保护（平台曾返回 `code=180027`；已停止平台拉取；作品 #11 在回收站保持不动）。
 
-完成标准（压缩版）：**D1 证据 + D2 打包交付收尾通过（自动化证据可复用、README 一份、交付目录干净、路径明确）；M6-11 如实标为暂缓；最终交付为 `dist\ChanmamaLiveManager\` 与根目录 README。**
+完成标准（压缩版）：**D1 证据 + M6-38 本地验证通过 + D2 打包交付收尾通过（自动化证据可复用、README 一份、交付目录干净、路径明确）；M6-11 如实标为暂缓；最终交付为 `dist\ChanmamaLiveManager\` 与根目录 README。**
 
 ---
 

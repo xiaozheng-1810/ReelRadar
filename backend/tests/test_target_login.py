@@ -46,6 +46,10 @@ class FakeLocator:
                 self.page.url = self.page.target_url
             if self.page.permission_denied_after_login:
                 self.page.emit_search_response({"code": 180200, "msg": "权限不足"})
+            if self.page.automation_risk_after_login:
+                self.page.emit_search_response(
+                    {"code": 180027, "msg": "检测到当前操作包含批量或自动化读取产品数据的行为"}
+                )
         return None
 
     def check(self, **_kwargs):
@@ -77,6 +81,7 @@ class FakePage:
         self.guest_clicked = False
         self.guest_relogin = False
         self.permission_denied_after_login = False
+        self.automation_risk_after_login = False
         self.response_callbacks: list = []
 
     def on(self, _event, callback):
@@ -260,5 +265,24 @@ def test_permission_denied_after_login_is_not_saved_as_logged_in(monkeypatch):
 
     assert result["status"] == "login_failed"
     assert "权限不足" in result["message"] or "登录已失效" in result["message"]
+    assert not state_path.exists()
+    clear_target_session()
+
+
+def test_automation_risk_after_login_is_not_saved_as_logged_in(monkeypatch):
+    """回归：登录后搜索接口返回 180027 自动化读取提示时不能保存会话。"""
+    state_path = settings.target_state_path
+    state_path.unlink(missing_ok=True)
+    monkeypatch.setenv("CMM_TARGET_LOGIN_TIMEOUT", "0")
+    page = FakePage()
+    page.guest_mode = True
+    page.guest_relogin = True
+    page.automation_risk_after_login = True
+    _install_fake_playwright(monkeypatch, page)
+
+    result = run_interactive_login()
+
+    assert result["status"] == "login_failed"
+    assert "自动化读取" in result["message"]
     assert not state_path.exists()
     clear_target_session()

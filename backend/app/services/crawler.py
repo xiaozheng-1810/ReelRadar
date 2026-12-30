@@ -53,6 +53,16 @@ class PageStructureChanged(CrawlError):
     code = "PAGE_STRUCTURE_CHANGED"
 
 
+AUTOMATION_RISK_CODE = 180027
+AUTOMATION_RISK_MARKERS = ("自动化读取", "批量读取", "批量或自动化", "批量/自动化", "数据抓取行为")
+
+
+def _is_automation_risk(code: Any, message: str) -> bool:
+    if code == AUTOMATION_RISK_CODE:
+        return True
+    return any(marker in (message or "") for marker in AUTOMATION_RISK_MARKERS)
+
+
 @dataclass
 class RuntimeOptions:
     top_n: int = 10
@@ -258,6 +268,15 @@ class TargetCrawler:
         self.search_responses.append(record)
         if record.get("status") in (403, 429):
             self._risk_signal = {"status": record.get("status"), "url": url}
+        elif _is_automation_risk(record.get("code"), record.get("msg", "")):
+            # 平台返回 HTTP 200 但业务码 180027 / 自动化读取警告，同样属于风控，必须立即停止。
+            self._risk_signal = {
+                "status": record.get("status"),
+                "code": record.get("code"),
+                "msg": str(record.get("msg") or "")[:200],
+                "url": url,
+                "reason": "automation_risk",
+            }
         if record.get("code") == 180200 or "权限不足" in record.get("msg", ""):
             self._login_signal = {"code": record.get("code"), "msg": record.get("msg", "")}
 
@@ -315,6 +334,13 @@ class TargetCrawler:
 
     def _raise_if_login_or_risk(self, page) -> None:
         if self._risk_signal:
+            if self._risk_signal.get("reason") == "automation_risk" or _is_automation_risk(
+                self._risk_signal.get("code"), self._risk_signal.get("msg", "")
+            ):
+                raise RiskControl(
+                    "平台检测到自动化读取，任务已停止，未自动重试，请人工确认",
+                    details=dict(self._risk_signal),
+                )
             raise RiskControl(f"目标站点返回 HTTP {self._risk_signal.get('status')}，已停止抓取以保护账号。", details=dict(self._risk_signal))
         if self._login_signal:
             raise TargetLoginRequired()
@@ -341,6 +367,11 @@ class TargetCrawler:
             message = response.get("msg") or ""
             if code == 180200 or "权限不足" in message:
                 raise TargetLoginRequired()
+            if _is_automation_risk(code, message):
+                raise RiskControl(
+                    "平台检测到自动化读取，任务已停止，未自动重试，请人工确认",
+                    details={"code": code, "msg": message[:200], "status": status, "reason": "automation_risk"},
+                )
             if code not in (None, 0) and ("频繁" in message or "验证" in message or "风控" in message):
                 raise RiskControl(f"目标站点提示：{message}", details={"code": code})
 

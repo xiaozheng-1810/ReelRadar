@@ -52,8 +52,11 @@ def _observe_search_response(response, state: dict) -> None:
     try:
         if "/v1/live/search" not in response.url:
             return
-        if response.status in (403, 429):
-            state["risk_stop"] = f"HTTP {response.status}"
+    except Exception:
+        return
+    if response.status in (403, 429):
+        state["risk_stop"] = f"HTTP {response.status}"
+    try:
         payload = response.json()
     except Exception:
         return
@@ -61,6 +64,10 @@ def _observe_search_response(response, state: dict) -> None:
         return
     code = payload.get("code")
     message = str(payload.get("msg") or "")
+    if code == 180027 or any(
+        marker in message for marker in ("自动化读取", "批量读取", "批量或自动化", "批量/自动化", "数据抓取行为")
+    ):
+        state["risk_stop"] = "自动化读取风控"
     if code == 180200 or "权限不足" in message:
         state["permission_denied"] = True
 
@@ -163,6 +170,10 @@ def run_interactive_login(*, timeout_seconds: int | None = None, headless: bool 
             page.wait_for_timeout(5000)
         if search_state.get("permission_denied"):
             raise RuntimeError("目标站点仍提示权限不足或登录已失效，未保存会话。请在登录窗口完成登录后重试。")
+        if search_state.get("risk_stop"):
+            if search_state["risk_stop"] == "自动化读取风控":
+                raise RuntimeError("平台检测到自动化读取，已停止登录探测，未自动重试，未保存会话。请人工确认平台风控状态后再操作。")
+            raise RuntimeError(f"目标站点触发风控（{search_state['risk_stop']}），已停止登录探测，未自动重试，未保存会话。请人工确认平台风控状态后再操作。")
         if not _verify_target(page, search_state):
             raise RuntimeError("登录后仍未进入目标素材页，请确认账号具有直播引流素材权限。")
         settings.target_state_path.parent.mkdir(parents=True, exist_ok=True)
