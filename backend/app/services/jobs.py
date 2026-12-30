@@ -11,6 +11,7 @@ from ..database import SessionLocal
 from ..models import Condition, CrawlJob, CrawlLog, CrawlSnapshot, ErrorLog, ScheduledTask
 from ..utils import redact, utcnow
 from .crawler import CrawlCancelled, CrawlError, RiskControl, TargetCrawler, TargetLoginRequired
+from .crawl_gate import CrawlGateRejected, check_real_crawl_gate
 from .library import persist_crawl_result
 from .runtime import get_runtime_options, set_target_session_status
 
@@ -106,6 +107,22 @@ class CrawlManager:
                 job.error_message = "抓取条件已被删除，无法执行任务。"
                 job.finished_at = utcnow()
                 db.commit()
+                return
+
+            try:
+                check_real_crawl_gate(db, exclude_job_id=job.id)
+            except CrawlGateRejected as exc:
+                db.rollback()
+                job = db.get(CrawlJob, job_id)
+                if job:
+                    job.status = "failed"
+                    job.stage = "本地保护暂停"
+                    job.error_code = exc.code
+                    job.error_message = exc.message
+                    job.message = exc.message
+                    job.finished_at = utcnow()
+                    self._add_log(db, job, "warning", exc.message, exc.details)
+                    db.commit()
                 return
 
             job.status = "running"

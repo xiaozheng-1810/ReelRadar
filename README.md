@@ -35,6 +35,7 @@
 - `CMM_TARGET_PHONE` / `CMM_TARGET_PASSWORD` 可选自动登录凭据，只能写在本机 `.env` 或临时环境变量，禁止提交；不填则通过可见登录窗口人工登录。
 - `CMM_TARGET_LOGIN_TIMEOUT` 登录窗口等待秒数（默认 240）。
 - `CMM_TOP_N`（固定最多 10）、`CMM_MIN_DELAY_SECONDS`（默认 5）、`CMM_MAX_DELAY_SECONDS`（默认 12）、`CMM_SCHEDULER_MIN_INTERVAL_MINUTES`（最低 15）、`CMM_SESSION_DAYS`（本机会话天数）。
+- 真实抓取本地保护（0 表示关闭对应限制）：`CMM_RISK_COOLDOWN_MINUTES`（风控后全局冷却，默认 120 分钟）、`CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES`（两次真实抓取最小间隔，默认 60 分钟）、`CMM_REAL_CRAWL_DAILY_LIMIT`（每日真实抓取上限，默认 2 次，按本地自然日）。
 - 仅开发/测试：`CMM_STATIC_DIR`、`CMM_DISABLE_SCHEDULER=1`、`CMM_MOCK_CRAWL=1`（本地 Mock，不启动浏览器、不访问目标站）、`CMM_MOCK_MEDIA_DIR`（Mock 素材目录，需含 `mock_video.mp4` 与 `mock_cover.png`）。
 
 ## 打包与自检
@@ -53,6 +54,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_desktop.ps1 -SkipFrontend
 - 全系统单并发抓取；页面切换、筛选、卡片切换使用随机等待（最低间隔 5 秒），可随时取消。
 - 遇到 403/429、验证码/滑块/安全验证、访问频繁、账号风险、登录失效、权限不足、页面改版，以及平台 `/v1/live/search` 返回 `code=180027` 或“批量/自动化读取产品数据”提示时，立即按 `RISK_CONTROL` 停止并给出中文提示，**不自动重试**。
 - 风控停止后同条件下已启用的定时任务自动暂停（`enabled=false`），需人工确认账号状态后在「定时任务」页面手动重新启用；手动重试风控任务必须经过页面确认。
+- 真实抓取本地闸门（全局）：最近一次风控停止后冷却 120 分钟内拒绝任何真实抓取；两次真实抓取至少间隔 60 分钟；每日最多 2 次。被拒时直接给出中文提示和剩余时间，不发出任何平台请求；本地 Mock 模式不受限。冷却结束后仍须人工确认账号状态再发起。
 - 视频按 `platform + platform_video_id` 主判重，文件按 SHA-256 二次判重；同条件由规范化筛选 JSON 的 SHA-256 指纹保证，已有历史的条件下不得直接改筛选字段。
 - 软删除作品再次抓取绝不自动恢复；彻底删除仅限回收站并检查共享文件引用；删除文件前确认路径在数据目录内。
 - 真实账号密码、Cookie、Token 不得进入源码、日志、截图、测试数据、README 或构建产物；日志会脱敏。

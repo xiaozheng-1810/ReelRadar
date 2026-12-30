@@ -69,6 +69,9 @@ class Settings:
     default_min_delay: float
     default_max_delay: float
     scheduler_min_interval_minutes: int
+    real_crawl_cooldown_minutes: int
+    real_crawl_min_interval_minutes: int
+    real_crawl_daily_limit: int
     host: str
     port: int
 
@@ -132,6 +135,9 @@ def load_settings() -> Settings:
         scheduler_min_interval_minutes=max(
             15, int(os.getenv("CMM_SCHEDULER_MIN_INTERVAL_MINUTES", "15"))
         ),
+        real_crawl_cooldown_minutes=max(0, int(os.getenv("CMM_RISK_COOLDOWN_MINUTES", "120"))),
+        real_crawl_min_interval_minutes=max(0, int(os.getenv("CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES", "60"))),
+        real_crawl_daily_limit=max(0, int(os.getenv("CMM_REAL_CRAWL_DAILY_LIMIT", "2"))),
         host=os.getenv("CMM_HOST", "127.0.0.1"),
         port=port,
     )

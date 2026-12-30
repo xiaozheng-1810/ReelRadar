@@ -1,13 +1,18 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-30（D1、M6-38、M6-41、D2 均已完成；交付物为重新打包的 `dist\ChanmamaLiveManager\` 与根目录 `README.md`；M6-11 暂缓、不阻塞交付；平台拉取已停止）
+> 快照时间：2026-12-30（M6-42 真实抓取本地保护闸门已完成；D1、M6-38、M6-41、D2 均已完成；M6-11 暂缓、不阻塞交付；平台拉取已停止）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：`chore/d2-delivery-wrapup`（按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并、推送并删除；当前 HEAD 以 `git log -1` 为准）。
+> 当前分支：`feature/m6-42-real-crawl-gate`（按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并、推送并删除；当前 HEAD 以 `git log -1` 为准）。
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > Git 规范：见 `docs/GIT_WORKFLOW.md`（2026-12-28 用户确认）。所有改动走分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），提交用中文主题 + 中文正文，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
 > 当前本机运行状态：**已按用户要求停止平台视频拉取**；后端 8765 已停止（用户 10:46 要求，原后台任务终止；当前无监听、无项目后端进程），前端 5173 未运行；无活动任务/定时任务/自动化浏览器进程。`frontend/dist/index.html` 存在；D1 已产出 `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`（onedir 223 文件、约 149 MB）与 `desktop.spec`、`scripts/build_desktop.ps1`；`outputs/` 不存在。**未获用户明确授权不重启后端、不访问目标站。**
 > 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3（最新 #3 ranked=10、dropped=10、suppressed_deleted_count=0）；Video 20 条（20 个不同 platform_video_id、无重复、无 `unknown_` 回退 ID），其中 **19 条活动、1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）在回收站**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；RankingItem 32、MetricHistory 22；`data/media/` 39 个磁盘文件 **583,837,819 字节**；`data/` 整目录 42 文件 584,198,712 字节（SQLite 已关闭，仅 `app.db` 335,872 字节，无 `-wal/-shm` 残留）；`_incoming` 为空；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25，应用状态最后为 `logged_in`（不代表平台当前允许查询）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
-> **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36）完成；平台视频拉取已按用户要求停止，后端未运行。执行范围见 `TASK_CHECKLIST.md` §6.6：**D1 打包 onedir 已通过**；**M6-38 风控识别优化已完成本地验证（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）；M6-41 风控后自动暂停同条件已启用的定时任务（`enabled=False`、`next_run_at=None`），需人工确认后手动启用；D2 打包交付收尾已完成**：重新打包 exe（含两项风控修复）、根目录最小 README、交付目录确认干净；**M6-11 真实站删除保护暂缓、不阻塞交付**。完整状态见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
+> **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36）完成；平台视频拉取已按用户要求停止，后端未运行。执行范围见 `TASK_CHECKLIST.md` §6.6：**D1 打包 onedir 已通过**；**M6-38 风控识别优化已完成本地验证（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）；M6-41 风控后自动暂停同条件已启用的定时任务（`enabled=False`、`next_run_at=None`），需人工确认后手动启用；D2 打包交付收尾已完成**；**M6-42 真实抓取本地保护闸门已完成**（全局风控冷却默认 120 分钟、两次真实抓取最小间隔默认 60 分钟、每日上限默认 2 次；被拒返回中文提示且不发请求；Mock 不受限）；**M6-11 真实站删除保护暂缓、不阻塞交付**。完整状态见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
+
+### 2026-12-30 M6-42 真实抓取本地保护闸门（完成）
+- 用户确认“可以比现在的强就行 开工吧”，按已讨论默认参数实施：全局风控冷却 120 分钟、两次真实抓取最小间隔 60 分钟、每日真实抓取上限 2 次（按本地自然日）。
+- 实现：新增 `backend/app/services/crawl_gate.py`（`evaluate_crawl_gate`/`check_real_crawl_gate`）；接入手动立即抓取、重试、定时立即执行（返回 HTTP 429 + 中文 message/code）、调度器到期入队（冷却期暂缓并推迟 `next_run_at`，不自动入队）、任务执行前兜底（写入 `error_code` 与中文原因，不启动浏览器）；`config.py` 新增 `CMM_RISK_COOLDOWN_MINUTES`/`CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES`/`CMM_REAL_CRAWL_DAILY_LIMIT`；Mock 模式不受限；`/api/settings` 返回 `crawl_gate` 供设置页展示；`.env.example` 与 README 同步。
+- 测试：新增 `backend/tests/test_crawl_gate.py`（7 项）与 `backend/tests/test_crawl_gate_api.py`（3 项）；`conftest.py` 测试会话默认将三项限制设为 0，避免既有队列/调度用例被限流干扰；全量后端 `pytest backend\tests -q` → **104 passed, 1 warning**（退出码 0）；前端 `npm.cmd run build` 退出码 0。未访问目标站、未改正式 `data/`。
 
 ### 2026-12-30 D2 打包交付收尾（完成）
 - 分支 `chore/d2-delivery-wrapup`。重新执行 `scripts\build_desktop.ps1 -CheckOnly` 与 `scripts\build_desktop.ps1 -SkipFrontend`（均退出码 0），生成新 exe `dist\ChanmamaLiveManager\ChanmamaLiveManager.exe`（12,328,725 字节，2026-12-30 10:07:35，晚于 M6-41 源码；onedir 266 文件约 158.6 MB）。

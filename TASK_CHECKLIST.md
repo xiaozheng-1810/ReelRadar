@@ -348,6 +348,8 @@
 
 - [x] **M6-41 风控后暂停关联定时任务**（2026-12-30 用户追问“有没有忽略掉很重要的必要功能”后补做）：`backend/app/services/jobs.py` 在 `RiskControl` 分支暂停同一条件（`condition_id`）下所有 `enabled=True` 的 `ScheduledTask`，置 `enabled=False`、`next_run_at=None`，并在任务失败信息中追加“已暂停该条件关联的定时任务（N 个），需人工确认后手动启用”；其他条件的定时任务不受影响；手动重试仍需 `confirm_risk=true`，定时任务需人工在页面上手动重新启用；`scheduler.enqueue_task` 对已禁用任务不再自动入队。**验证（2026-12-30，分支 `fix/m6-41-pause-schedules-on-risk`）**：`backend/tests/test_jobs.py` 新增 `test_risk_control_pauses_enabled_schedules_for_same_condition`（同条件定时任务被暂停、其他条件不受影响、再次 tick 不自动入队）；`.venv\Scripts\python.exe -m pytest backend\tests -q` → **93 passed, 1 warning**（退出码 0）；未访问目标站、未改正式 `data/`。
 
+- [x] **M6-42 真实抓取本地保护闸门**（2026-12-30 用户确认“开工”）：新增 `backend/app/services/crawl_gate.py`，全局限制真实抓取：① 最近一次风控停止后冷却 `CMM_RISK_COOLDOWN_MINUTES`（默认 120 分钟）；② 两次真实抓取最小间隔 `CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES`（默认 60 分钟）；③ 每日真实抓取上限 `CMM_REAL_CRAWL_DAILY_LIMIT`（默认 2 次，按本地自然日统计，被风控中断的尝试计入、仅被本地闸门拒绝的任务不计入）。接入手动立即抓取、重试、定时立即执行、定时调度到期入队与任务执行前兜底；被拒返回 429/任务中文提示且**不生成真实请求**；Mock 模式不受限。`/api/settings` 返回当前闸门状态供设置页展示；README/.env.example 同步。**验证（2026-12-30，分支 `feature/m6-42-real-crawl-gate`）**：新增 `backend/tests/test_crawl_gate.py`（7 项：无历史允许、默认值、风控冷却拦截、冷却到期放行、最小间隔拦截/到期放行、每日上限与被拒任务不计入、Mock 不受限）与 `backend/tests/test_crawl_gate_api.py`（3 项：立即抓取冷却期 429 且不建任务、重试/定时立即执行被间隔拦截、调度器冷却期暂缓入队）；前端设置页显示闸门状态并通过 `npm.cmd run build`；全量后端测试 **104 passed, 1 warning**（退出码 0，测试会话通过 `conftest.py` 默认关闭闸门以隔离既有队列/调度用例）；未访问目标站、未改正式 `data/`。
+
 **最终验收清单** 14 项不再单独逐条复盘；D1、M6-38、D2（含原 D3）与既有 M6-01～M6-10 证据作为交付依据。M6-11 真实站删除保护仍暂缓、保持未勾选；不得用 Mock 或单元测试把它勾成通过。
 
 **M6 退出条件**：D1 的 onedir exe 可启动、M6-38 平台 180027/自动化读取风控识别通过本地自动化验证、D2 打包交付收尾通过（自动化证据可复用、README 一份、交付目录干净）；真实站删除保护（M6-11）单列为暂缓，不阻塞本次交付；无真实凭据或测试数据泄漏进入交付物。

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import threading
 from datetime import timedelta
 
@@ -8,7 +9,10 @@ from sqlalchemy import select
 from ..database import SessionLocal
 from ..models import Condition, CrawlJob, ScheduledTask
 from ..utils import utcnow
+from .crawl_gate import evaluate_crawl_gate
 from .jobs import crawl_manager
+
+logger = logging.getLogger(__name__)
 
 
 class SchedulerService:
@@ -61,6 +65,17 @@ class SchedulerService:
             task.next_run_at = now + timedelta(minutes=5)
             db.commit()
             return active
+        gate = evaluate_crawl_gate(db, now=now)
+        if not gate.get("allowed"):
+            # 风控冷却/最小间隔/每日上限期间不自动发起；把下次检查时间推迟，等人工确认后再启用。
+            delay_minutes = 15
+            remaining = (gate.get("details") or {}).get("remaining_seconds")
+            if isinstance(remaining, (int, float)) and remaining > 0:
+                delay_minutes = max(15, min(120, int(remaining // 60) + 1))
+            task.next_run_at = now + timedelta(minutes=delay_minutes)
+            db.commit()
+            logger.info("定时任务暂缓入队：%s（%s）", gate.get("code"), gate.get("message"))
+            return None
         job = CrawlJob(
             condition_id=task.condition_id,
             created_by_id=user_id if user_id is not None else task.created_by_id,

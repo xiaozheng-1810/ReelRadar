@@ -19,6 +19,7 @@ from .deps import get_current_user
 from .models import Condition, CrawlJob, CrawlLog, CrawlSnapshot, MetricHistory, RankingItem, ScheduledTask, User, Video, VideoFile
 from .schemas import ConditionIn, DeleteVideoIn, ScheduleIn, ScheduleUpdateIn, VideoIdsIn
 from .services.filters import condition_fingerprint, filter_summary, normalize_filters
+from .services.crawl_gate import CrawlGateRejected, check_real_crawl_gate
 from .services.jobs import crawl_manager
 from .services.library import purge_video, resolve_local_path, snapshot_to_dict, video_to_dict
 from .services.runtime import audit
@@ -125,6 +126,10 @@ def delete_condition(condition_id: int, user: User = Depends(get_current_user), 
 def start_condition_crawl(condition_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     condition = _active_condition(db, condition_id)
     _ensure_no_active_job(db, condition.id)
+    try:
+        check_real_crawl_gate(db)
+    except CrawlGateRejected as exc:
+        raise HTTPException(status_code=429, detail={"message": exc.message, "code": exc.code, **exc.details}) from exc
     job = CrawlJob(condition_id=condition.id, created_by_id=user.id, trigger="manual", status="queued", progress=0, stage="等待执行", message="已加入单并发抓取队列", total_items=10)
     db.add(job)
     db.flush()
@@ -175,6 +180,10 @@ def retry_job(job_id: int, confirm_risk: bool = Query(default=False), user: User
         raise HTTPException(status_code=409, detail="该任务曾触发风控，请人工确认账号状态后再重试")
     condition = _active_condition(db, old.condition_id)
     _ensure_no_active_job(db, condition.id)
+    try:
+        check_real_crawl_gate(db)
+    except CrawlGateRejected as exc:
+        raise HTTPException(status_code=429, detail={"message": exc.message, "code": exc.code, **exc.details}) from exc
     job = CrawlJob(condition_id=condition.id, created_by_id=user.id, trigger="manual", status="queued", progress=0, stage="等待执行", message="重试任务已入队", total_items=10)
     db.add(job)
     db.flush()
@@ -483,6 +492,10 @@ def run_schedule_now(schedule_id: int, user: User = Depends(get_current_user), d
     task = db.get(ScheduledTask, schedule_id)
     if not task:
         raise HTTPException(status_code=404, detail="定时任务不存在")
+    try:
+        check_real_crawl_gate(db)
+    except CrawlGateRejected as exc:
+        raise HTTPException(status_code=429, detail={"message": exc.message, "code": exc.code, **exc.details}) from exc
     job = scheduler_service.enqueue_task(db, task, trigger="schedule", user_id=user.id)
     if not job:
         raise HTTPException(status_code=409, detail="对应条件已删除，定时任务无法执行")
