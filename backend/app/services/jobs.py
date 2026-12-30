@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import select
 
 from ..database import SessionLocal
-from ..models import Condition, CrawlJob, CrawlLog, CrawlSnapshot, ErrorLog
+from ..models import Condition, CrawlJob, CrawlLog, CrawlSnapshot, ErrorLog, ScheduledTask
 from ..utils import redact, utcnow
 from .crawler import CrawlCancelled, CrawlError, RiskControl, TargetCrawler, TargetLoginRequired
 from .library import persist_crawl_result
@@ -168,7 +168,11 @@ class CrawlManager:
                 db.rollback()
         except RiskControl as exc:
             db.rollback()
-            self._mark_failure(db, job_id, "failed", exc.code, exc.message, risk=True, details=exc.details)
+            paused_schedules = self._pause_risk_schedules(db, job_id)
+            message = exc.message
+            if paused_schedules:
+                message = f"{exc.message}；已暂停该条件关联的定时任务（{paused_schedules} 个），需人工确认后手动启用。"
+            self._mark_failure(db, job_id, "failed", exc.code, message, risk=True, details=exc.details)
         except CrawlError as exc:
             db.rollback()
             self._mark_failure(db, job_id, "failed", exc.code, exc.message, risk=False, details=exc.details)
@@ -204,6 +208,26 @@ class CrawlManager:
                 # Never auto-retry a risk-control stop. The operator must review and manually retry later.
                 job.progress = min(job.progress, 99)
         db.commit()
+
+    def _pause_risk_schedules(self, db, job_id: int) -> int:
+        """风控停止后暂停同条件下已启用的定时任务，避免下一周期自动再次抓取。"""
+        job = db.get(CrawlJob, job_id)
+        if not job or not job.condition_id:
+            return 0
+        tasks = list(
+            db.scalars(
+                select(ScheduledTask).where(
+                    ScheduledTask.condition_id == job.condition_id,
+                    ScheduledTask.enabled.is_(True),
+                )
+            ).all()
+        )
+        for task in tasks:
+            task.enabled = False
+            task.next_run_at = None
+        if tasks:
+            self._add_log(db, job, "warning", f"已暂停 {len(tasks)} 个关联定时任务，避免风控后自动再次抓取；需人工确认后手动启用")
+        return len(tasks)
 
 
 crawl_manager = CrawlManager()
