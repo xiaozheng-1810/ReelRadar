@@ -296,3 +296,10 @@
 - 验证：`.venv\Scripts\python.exe -m pytest backend\tests -q` → **92 passed, 1 warning**（退出码 0）；`git diff --check` 退出码 0。
 - 边界：未访问目标站、未重启正式后端、未改正式 `data/`；未改前端（沿用现有 RISK_CONTROL 提示与人工确认重试弹窗）。
 - 结论：**M6-38 通过本地自动化验证并勾选**；真实站行为未验证、平台当前是否解除风控未知。
+
+### 2026-12-30 · M6-41 风控后暂停关联定时任务（补必要功能）
+- 分支：`fix/m6-41-pause-schedules-on-risk`（从 `main` `1e87d69` 创建；按规范提交、推送、`--no-ff` 合并并删除）。
+- 起因：用户追问是否忽略必要功能；排查发现风控失败后同条件的 `ScheduledTask.enabled` 仍为 true，下一周期调度器会自动再次入队，违反“风控后不自动重试、人工确认后再继续”的红线。
+- 改动：`backend/app/services/jobs.py` 新增 `_pause_risk_schedules`，`RiskControl` 分支暂停同条件所有 `enabled=True` 的定时任务（`enabled=False`、`next_run_at=None`），失败信息追加“已暂停该条件关联的定时任务（N 个），需人工确认后手动启用”；其他条件定时任务不受影响。`backend/tests/test_jobs.py` 新增 `test_risk_control_pauses_enabled_schedules_for_same_condition`。
+- 验证：`.venv\Scripts\python.exe -m pytest backend\tests -q` → **93 passed, 1 warning**（退出码 0）。
+- 边界：未访问目标站、未改正式 `data/`；手动重试仍需 `confirm_risk=true`，定时任务需人工重新启用。

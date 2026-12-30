@@ -190,6 +190,42 @@ def test_running_job_can_be_cancelled_and_queued_job_can_be_cancelled(db_session
     assert not manager.is_active(job.id)
 
 
+def test_risk_control_pauses_enabled_schedules_for_same_condition(db_session, monkeypatch):
+    """风控停止后禁止自动重试：同条件下已启用的定时任务必须暂停，不能下一周期再次入队。"""
+    manager = CrawlManager()
+    monkeypatch.setattr(
+        jobs_module,
+        "TargetCrawler",
+        _make_fake_crawler(exception=RiskControl("目标站点返回 HTTP 429（访问频繁），任务已停止，未自动重试")),
+    )
+    condition = _condition(db_session, "risk-pause-schedule")
+    other_condition = _condition(db_session, "risk-other-condition")
+    now = utcnow()
+    schedule = ScheduledTask(name="风控前定时", condition_id=condition.id, enabled=True, interval_minutes=30, next_run_at=now - timedelta(minutes=1))
+    other_schedule = ScheduledTask(name="其他条件定时", condition_id=other_condition.id, enabled=True, interval_minutes=30, next_run_at=now + timedelta(hours=1))
+    job = _queued_job(db_session, condition)
+    db_session.add_all([schedule, other_schedule])
+    db_session.commit()
+
+    manager.submit(job.id)
+    final = _wait_for_status(db_session, job.id, {"failed"})
+    assert final.error_code == "RISK_CONTROL"
+    assert final.risk_detected is True
+
+    db_session.expire_all()
+    paused = db_session.get(ScheduledTask, schedule.id)
+    untouched = db_session.get(ScheduledTask, other_schedule.id)
+    assert paused.enabled is False
+    assert untouched.enabled is True
+    assert paused.next_run_at is None
+
+    submitted: list[int] = []
+    monkeypatch.setattr(scheduler_module.crawl_manager, "submit", lambda job_id: submitted.append(job_id))
+    SchedulerService().tick(now=utcnow())
+    assert submitted == []
+    manager.shutdown()
+
+
 def test_scheduler_enqueues_due_tasks_and_respects_busy_disabled_and_future(db_session, monkeypatch):
     submitted: list[int] = []
     monkeypatch.setattr(scheduler_module.crawl_manager, "submit", lambda job_id: submitted.append(job_id))
