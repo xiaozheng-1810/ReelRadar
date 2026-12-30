@@ -274,3 +274,13 @@
     - 验证后 exe 进程已退出、8765 无监听；`%LOCALAPPDATA%\ChanmamaLiveManager` 下本次验证数据仅含 `d1_clean_operator`、1 条 Mock 条件、3 条 `mock-local-` 视频、6 条文件且无目标站会话，已清理；`%TEMP%\cmm_d1_*` 临时目录已清理。验证结果（已脱敏会话令牌）保存在被 Git 忽略的 `work\d1_e2e_result.json`。
 - 正式 `data/` 只读核对（未改动）：用户 1、条件 1、任务 6、快照 3、Video 20（19 活动 + 作品 #11 回收站，`delete_reason=M6-11 删除保护验收`）、VideoFile 44（当前 40 条 downloaded）、RankingItem 32、MetricHistory 22；`data/media/` 39 文件 583,837,819 字节；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25 保持不变；`data/` 42 文件 584,198,712 字节（SQLite 关闭后仅 `app.db` 335,872 字节）。
 - 结论：**D1 通过并勾选**；覆盖 M6-18～M6-23 的验收（旧编号保留不单独勾选）；不访问真实目标站、不恢复平台视频拉取、不修改正式 `data/`；下一步 D2，未启动 D3。
+
+### 2026-12-30 · M6-40 再次压缩交付范围（文档/治理）
+- 分支：`docs/m6-40-compress-delivery-scope`（从 `main` `5532858` 创建；按规范提交、推送、`--no-ff` 合并并删除）。
+- 用户要求：后续工作太冗杂，能减少的再压缩减少一点。
+- 改动（仅文档/治理，无业务代码、无测试、无数据修改）：
+  - `TASK_CHECKLIST.md`：§6.6 压缩为 D1（已通过）+ 唯一必做项 D2 打包交付收尾（原 D2+D3 合并）；D3 保留编号并注明已并入；取消 D2 的独立风控/验证码/权限不足 Mock 专项、日志哨兵专项、凭据扫描专项，改为复用现有自动化验证与项目红线；取消“必须新建 `outputs/`”，交付路径以 `dist\ChanmamaLiveManager\` 为准；M6-38 移出本次交付范围（不做）；M6-11 保持暂缓、不阻塞交付；新增 M6-40 范围压缩记录。
+  - `AGENTS.md`、`docs/CURRENT_STATUS.md`、`docs/HANDOFF.md`、`docs/M6_EXECUTION_PLAN.md`：同步唯一必做项 D2、M6-38 移出、M6-11 暂缓与不重启/不访问目标站边界。
+  - 本记录。
+- 验证：`git diff --check` 退出码 0；文档交叉搜索确认当前范围内不再把 D3、M6-38 列为待办；未运行 pytest/前端构建/打包（无代码变更，沿用 D1 的 89 passed 与构建证据）。
+- 结论：**范围压缩完成**；当前唯一必做项为 D2 打包交付收尾；M6-38 不做；M6-11 暂缓。未改代码/数据、未启动服务、未访问目标站。
