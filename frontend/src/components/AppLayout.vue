@@ -61,9 +61,12 @@ onBeforeUnmount(() => { if (timer) window.clearInterval(timer) })
         <div class="brand-logo-card">
           <img class="brand-logo" src="/brand-logo.png" alt="R&L Medical 归领医疗" />
         </div>
-        <div class="grow">
-          <div class="brand-name">归领素材雷达</div>
-          <div class="brand-sub">直播引流素材库</div>
+        <div class="brand-product">
+          <img class="app-icon" src="/app-icon.svg" width="36" height="36" alt="" aria-hidden="true" />
+          <div class="grow">
+            <div class="brand-name">归领素材雷达</div>
+            <div class="brand-sub">直播引流素材库</div>
+          </div>
         </div>
       </div>
       <nav class="nav">

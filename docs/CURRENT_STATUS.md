@@ -1,16 +1,16 @@
 # 当前工作状态
 
-> 记录时间：2026-12-30（M6-43 在用户重新登录后的打包版 exe 中完成唯一一次成功真实抓取：3 条视频 + 3 张封面，本地页面与播放复验通过）
-> 当前分支：`docs/m6-43-three-video-live-smoke`（成功记录已合并到 `main` 并推送；以 `git log -1` 为准）
-> 当前 HEAD：以 `git log -1` 为准；M6-43 执行前 `main` 为 `73b5303 合并：M6-42 最终状态同步`
+> 记录时间：2026-12-30（M6-44 应用图标设计与接入完成：新增原创矢量图标、多尺寸 PNG/ICO，接入浏览器/侧栏/登录页与 exe，重新打包并验证）
+> 当前分支：`feature/m6-44-app-icon`（按规范合并到 `main` 并推送；以 `git log -1` 为准）
+> 当前 HEAD：以 `git log -1` 为准；M6-44 执行前 `main` 为 `bc6d7e8 合并：M6-43 真实抓取 3 条与本地复验`
 
 ## 1. 一句话状态
 
-项目核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36、精简范围文档（M6-37 批次））已完成；**D1 打包 Windows onedir 已通过**（`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`），**平台视频拉取已停止**，后端未运行。**M6-38 风控识别优化已完成（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）；M6-41 补齐风控后自动暂停同条件已启用的定时任务；M6-42 真实抓取本地保护闸门已完成（全局风控冷却默认 120 分钟、最小间隔 60 分钟、每日上限 2 次，被拒不请求平台）；D2 打包交付收尾已完成。** 当前范围内的 D1、M6-38、M6-41、D2、M6-42 均已通过；**M6-43 已完成：首次在项目 `data/` 的一次尝试因保存会话失效（任务 #7 `TARGET_LOGIN_REQUIRED`，无新视频/快照）；用户重新登录打包版 exe 后，在打包版数据目录完成唯一一次成功真实抓取（条件 #1、`top_n=3` → 任务 #1 `success`、快照 #1 ranked=3、3 条视频 + 3 张封面、`risk_detected=false`、无自动重试），`top_n` 已恢复 10；打包版本地页面、3 条视频播放（`readyState=4`）、文件 SHA-256 与隔离 Mock E2E 38 项均通过**；**M6-11 真实站删除保护保持暂缓、不阻塞交付**。
+项目核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36、精简范围文档（M6-37 批次））已完成；**D1 打包 Windows onedir 已通过**（`dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`），**平台视频拉取已停止**，后端未运行。**M6-38 风控识别优化已完成（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）；M6-41 补齐风控后自动暂停同条件已启用的定时任务；M6-42 真实抓取本地保护闸门已完成（全局风控冷却默认 120 分钟、最小间隔 60 分钟、每日上限 2 次，被拒不请求平台）；D2 打包交付收尾已完成。** 当前范围内的 D1、M6-38、M6-41、D2、M6-42、M6-44 均已通过；**M6-43 已完成：首次在项目 `data/` 的一次尝试因保存会话失效（任务 #7 `TARGET_LOGIN_REQUIRED`，无新视频/快照）；用户重新登录打包版 exe 后，在打包版数据目录完成唯一一次成功真实抓取（条件 #1、`top_n=3` → 任务 #1 `success`、快照 #1 ranked=3、3 条视频 + 3 张封面、`risk_detected=false`、无自动重试），`top_n` 已恢复 10；打包版本地页面、3 条视频播放（`readyState=4`）、文件 SHA-256 与隔离 Mock E2E 38 项均通过**；**M6-11 真实站删除保护保持暂缓、不阻塞交付**。
 
 ## 2. 本机运行状态
 
-- 后端 `127.0.0.1:8765`：**当前由用户打开的打包版 exe（M6-43 完成时 PID 12416）在 `127.0.0.1:8765` 运行**，`/api/health` 返回 `ok=true`、`mock_crawl=false`、`data_dir=C:\Users\GLYL\AppData\Local\ChanmamaLiveManager`；该进程由用户启动，**保持运行、未关闭**。项目开发后端（`backend\run_server.py`）未运行。**不自动重试真实抓取、不自动重启/停止用户的应用**。
+- 后端 `127.0.0.1:8765`：**M6-44 收尾时未监听、无项目后端或打包版 exe 进程**（M6-43 时用户运行过打包版 exe，现已退出；M6-44 未启动正式服务）。项目开发后端 `backend\run_server.py` 未运行。**不自动重试真实抓取、不自动重启/停止用户的应用**。
 - 前端 `127.0.0.1:5173`：未运行；打包版 exe 内置前端资源（`frontend_built=true`）。
 - 打包版无活动 `CrawlJob`、无 `ScheduledTask`；任务 #1 于 13:39:08 完成后处于最小间隔窗口（`MIN_INTERVAL`，约 60 分钟后才允许下一次真实抓取）；`runtime_options.top_n=10`、延迟 5–12 秒。未进行第二次抓取。
 - **存在两套本机数据目录**：① 用户当前登录并操作的打包版数据目录 `%LOCALAPPDATA%\ChanmamaLiveManager`：目标站 `logged_in`（会话文件 mtime 2026-12-30 13:36:22）、3 条作品、3 条下载视频 + 3 张封面、快照 #1；② 项目 `data/`：旧目标站会话仍为 `login_required`、未改写（mtime 2026-12-28 10:08:25）、20 条作品（19 活跃 + 1 回收站），M6-43 在项目 `data/` 只产生任务 #7 失败记录。不要把打包版数据写入或复制到项目 `data/`。
@@ -36,9 +36,9 @@
 
 ## 4. 构建产物状态
 
-- `frontend/dist/index.html`：存在（D1 构建时为最新生产构建，25 文件、无 `.map`）。
-- `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`：**存在（2026-12-30 11:58 重新构建，含 M6-38/M6-41/M6-42）**，12,336,186 字节；onedir 266 个文件；`_internal/frontend_dist/index.html`、`_internal/playwright/driver/node.exe`、`_internal/playwright/driver/package/cli.js` 均存在；无 `data/`、`app.db`、`.env`、日志、会话或 MP4；已确认包含 M6-38/M6-41 风控逻辑与 M6-42 闸门配置/错误码。
-- `desktop.spec`：存在（入口 `backend/run_server.py`，`frontend/dist`→`frontend_dist`，收集 Playwright/uvicorn 隐藏导入，onedir + console）。
+- `frontend/dist/index.html`：存在（**2026-12-30 M6-44 重新构建**，含新应用图标的引用与 8 个图标资源）。
+- `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`：**存在（2026-12-30 14:56:09 重新构建，含 M6-38/M6-41/M6-42/M6-44）**，12,337,722 字节；onedir 274 个文件；`_internal/frontend_dist/index.html`、8 个 `app-icon*` 资源、`_internal/playwright/driver/node.exe`、`_internal/playwright/driver/package/cli.js` 均存在；无 `data/`、`app.db`、`.env`、日志、会话或 MP4；PE 图标资源为 7 帧 ICO（16–256、32bpp）且与 `frontend/public/app-icon.ico` 的 7 帧字节数一致；已确认包含 M6-38/M6-41 风控逻辑与 M6-42 闸门配置/错误码。
+- `desktop.spec`：存在（入口 `backend/run_server.py`，`frontend/dist`→`frontend_dist`，`EXE(icon=frontend/public/app-icon.ico)`，收集 Playwright/uvicorn 隐藏导入，onedir + console）。
 - `scripts/build_desktop.ps1`：存在（UTF-8 BOM，支持 `-SkipFrontend`、`-CheckOnly`）。
 - `outputs/`：**不存在**（按范围不要求新建；交付路径为 `dist\ChanmamaLiveManager\` 与根目录 `README.md`）。
 - 根目录 `README.md`：已更新为最小可用说明（启动、使用流程、数据目录与备份、环境变量、打包/自检、风控红线、故障排查）。
@@ -53,6 +53,12 @@
 - exe 内 Mock：启动后 `/api/health` ok=true、`mock_crawl=true`，自动打开 `http://127.0.0.1:8765/`；未登录 dashboard/settings/media 401；注册 200；目标站登录/结构探测 409；任务 #1 success、快照 #1、3 条 `mock-local-` 作品、6 条 downloaded 文件、`search_response_count=0`、无目标站会话；视频 135,651 字节（MP4 `ftyp`）、封面 27,417 字节（PNG）落盘 `%LOCALAPPDATA%\ChanmamaLiveManager\media`。
 - 浏览器：系统 Chrome 打开 exe 前端，登录后工作台/榜单/作品库显示 Mock 数据；本地视频播放 `readyState=4`、`currentTime≈1.78s`、360×640、`error=null`；无 console error、无失败 API；仪表盘显示“本地 Mock 模式”。
 - 清理：本次 `%LOCALAPPDATA%\ChanmamaLiveManager` 测试数据（仅 D1 Mock 数据、无目标站会话）、`%TEMP%\cmm_d1_*` 临时目录已清理；正式 `data/` 只读核对未变。证据：`work\d1_e2e_result.json`（已脱敏令牌）、`work\d1_e2e_library.png`，均为 Git 忽略。
+
+### 2026-12-30 M6-44 应用图标设计与接入（完成）
+- 设计：围绕“归领素材雷达”的深炭 `#17181c` + 橙色 `#f26b3a` 品牌色，新增原创矢量 `frontend/public/app-icon.svg`（512 网格）：深炭圆角底板、橙色雷达主环与内环、指向右上金色信号点的扫描指针、中央暖白播放三角；无文字，适用于 16px 小图标。
+- 资源：Chrome 无头渲染 6 个 PNG（16/32/48/180/256/512，RGBA、透明边缘、角像素 alpha=0）；Pillow 生成多帧 `frontend/public/app-icon.ico`（16/24/32/48/64/128/256 共 7 帧、32bpp、60,740 字节）。
+- 接入：`frontend/index.html` 用 `app-icon.svg` 作为 favicon，另加 16/32 PNG 与 180 apple-touch-icon；`AppLayout.vue` 侧栏产品名旁加 36px 应用图标，`LoginView.vue` 登录页加 52px 图标（保留企业横版 Logo）；`styles.css` 增加 `.brand-product`/`.login-product`/`.app-icon` 等布局；`desktop.spec` 的 EXE 指定 `icon=frontend/public/app-icon.ico`。
+- 验证：`npm.cmd run build` 退出码 0，`frontend/dist` 含 8 个图标资源且索引引用正确；隔离端口 8777 + 临时数据目录的 Mock 浏览器检查 **15 项全部通过**（图标 URL 200、登录页/侧栏图标加载 `naturalWidth=512`、企业 Logo 保留、1366×768/1440×900 无横向溢出、无 console 错误）；全量后端测试 **104 passed, 1 warning**；重新打包退出码 0（exe 12,337,722 字节、274 文件、2026-12-30 14:56:09）；PE 资源解析确认 RT_GROUP_ICON 有 7 帧 16–256/32bpp，且逐帧字节数与源 ICO 一致；干净目录 `--version`/`--self-check` 退出码 0（`frozen=true`、前端/Playwright/Chrome 正常）；隔离 exe 浏览器检查 **10 项全部通过**（favicon 为新图标、登录页/侧栏加载、企业 Logo 保留、1366×768 无溢出、无 console/API 错误）。临时目录已清理，8765/8777 无监听；未访问目标站，未改动打包版/项目 `data/`。
 
 ### 2026-12-30 M6-43 真实抓取 3 条与本地功能复验（完成）
 - 预检：正式后端健康 `ok=true`、`mock_crawl=false`、`data_dir` 指向项目 `data\`；目标站会话 `logged_in/has_state=true`；`runtime.top_n=10`、延迟 5–12 秒；闸门 `allowed=true`；无活动任务、无定时任务；`.env` 中目标站账号/密码为空（仅检查是否存在非空值，不输出内容）。
@@ -77,7 +83,7 @@
 
 ## 6. 未完成的工作（按精简后的当前执行范围）
 
-> 完成状态唯一来源为 `TASK_CHECKLIST.md`（§6.6）；2026-12-30：**D1、M6-38、M6-41、M6-42、M6-43、D2 均已完成**；D3 并入 D2（不再单列执行）；M6-11 暂缓、不阻塞交付。旧 M6-11～M6-31 保留编号与历史记录，不再逐项执行。**当前交付物：`dist\ChanmamaLiveManager\` 与根目录 `README.md`。**
+> 完成状态唯一来源为 `TASK_CHECKLIST.md`（§6.6）；2026-12-30：**D1、M6-38、M6-41、M6-42、M6-43、M6-44、D2 均已完成**；D3 并入 D2（不再单列执行）；M6-11 暂缓、不阻塞交付。旧 M6-11～M6-31 保留编号与历史记录，不再逐项执行。**当前交付物：`dist\ChanmamaLiveManager\` 与根目录 `README.md`。**
 
 | 编号 | 工作 | 状态 | 完成门槛（简述） |
 |---|---|---|---|
@@ -88,6 +94,7 @@
 | **M6-41** | 风控后暂停关联定时任务 | **已完成（2026-12-30）** | `RiskControl` 分支暂停同条件下 `enabled=True` 的定时任务（`next_run_at=None`），其他条件不受影响；再 tick 不会自动入队；全量后端测试 93 passed |
 | **M6-42** | 真实抓取本地保护闸门 | **已完成（2026-12-30）** | 全局风控冷却默认 120 分钟、两次真实抓取最小间隔默认 60 分钟、每日真实抓取上限默认 2 次（本地自然日）；立即抓取/重试/定时立即执行 429 + 中文提示，调度到期暂缓、执行前兜底；Mock 不受限；新增 10 项测试，全量后端 104 passed |
 | **M6-43** | 真实抓取 3 条 + 本地功能复验 | **已完成（2026-12-30）** | 用户重新登录打包版 exe 后执行一次：任务 #1 success、快照 #1 ranked=3、3 条视频（3 个不同平台 ID）+ 3 张封面、6 个文件大小/SHA-256 一致、`risk_detected=false`；打包版页面与 3 条视频播放复验通过；项目 `data/` 未受影响 |
+| **M6-44** | 应用图标设计与接入 | **已完成（2026-12-30）** | 原创矢量 SVG + 6 个 PNG + 7 帧 ICO；浏览器 favicon、侧栏/登录页图标接入且保留企业 Logo；前端构建、104 passed、隔离浏览器 15 项与重打包后 exe 10 项检查通过；exe 12,337,722 字节/274 文件，PE 图标资源与源 ICO 一致 |
 | **M6-11** | 删除保护真实站验收 | **暂缓/阻塞**，不阻塞交付、保持未勾选 | 需真实抓取验证作品 #11 再现时软删除状态保留；**不得用 Mock/单元测试冒充通过**；恢复真实站访问需用户明确授权 |
 
 **可省略（已确认不做）**：M6-24 可选 onefile；旧 M6-25～M6-31 六篇拆分文档；最终验收 14 项逐条复盘。
@@ -101,8 +108,8 @@
 
 ## 8. 下一步
 
-1. M6-43 已完成：打包版 exe 当前有 3 条真实视频（伊利奶粉直播间）+ 3 张封面 + 快照 #1，用户可直接在已打开的 exe 界面查看/播放；`top_n` 已恢复 10。本次未重新打包、未改业务代码，交付 exe 仍为 12,336,186 字节（2026-12-30 11:58:18）。
-2. M6-11 保持暂缓、不阻塞交付；如需做真实站删除保护验收，需用户明确授权，不能把本次 3 条抓取或 Mock 当作 M6-11 通过。
+1. M6-44 已完成并重新打包：交付 exe 为 12,337,722 字节、274 文件（2026-12-30 14:56:09，含新应用图标）；M6-43 的打包版真实数据（3 条视频、3 张封面、快照 #1）仍在 `%LOCALAPPDATA%\ChanmamaLiveManager`，本次图标改动未触碰该数据目录，重新双击新 exe 即可继续使用。
+2. M6-11 保持暂缓、不阻塞交付；如需做真实站删除保护验收，需用户明确授权，不能把 M6-43 的 3 条抓取或 Mock 当作 M6-11 通过。
 3. 不自动重试、不自动重启/停止用户的应用；再次真实抓取需用户明确发起并遵守本地间隔/每日上限。
 
 ## 9. 恢复上下文先读
