@@ -22,6 +22,8 @@ let timer = null
 
 const targetInfo = computed(() => targetMeta(target.value.status))
 const targetClass = computed(() => targetInfo.value[1])
+const crawlGate = computed(() => settings.value?.crawl_gate || null)
+const crawlGateLimits = computed(() => crawlGate.value?.limits || null)
 const actionLabels = {
   register: '注册账号', login: '登录系统', logout: '退出系统', start_crawl: '发起抓取', cancel_job: '取消任务', retry_job: '重试任务',
   create_condition: '创建条件', update_condition: '修改条件', delete_condition: '删除条件', update_settings: '修改设置',
@@ -143,6 +145,10 @@ onBeforeUnmount(() => { if (timer) window.clearInterval(timer) })
 
       <section class="card card-pad">
         <div class="card-title">风控与合规说明</div>
+        <div v-if="crawlGate && crawlGate.allowed === false" class="alert alert-warning mt-12"><strong>真实抓取已暂停：</strong>{{ crawlGate.message }}</div>
+        <div v-else-if="crawlGateLimits && crawlGateLimits.mode === 'real'" class="tiny muted mt-12">
+          真实抓取保护：风控后冷却 {{ crawlGateLimits.risk_cooldown_minutes }} 分钟 · 两次真实抓取最小间隔 {{ crawlGateLimits.min_interval_minutes }} 分钟 · 每日上限 {{ crawlGateLimits.daily_limit }} 次（当前可发起）
+        </div>
         <div class="alert alert-warning mt-16" style="padding:0;border:0;background:transparent"><ul style="margin:0;padding-left:18px;line-height:2"><li v-for="item in settings?.risk_policy || []" :key="item">{{ item }}</li></ul></div>
       </section>
 

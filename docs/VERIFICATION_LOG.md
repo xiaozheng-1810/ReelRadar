@@ -310,3 +310,10 @@
 - 验证：`scripts\build_desktop.ps1 -CheckOnly` 退出码 0；`scripts\build_desktop.ps1 -SkipFrontend` 退出码 0，生成 `dist\ChanmamaLiveManager\ChanmamaLiveManager.exe` 12,328,725 字节（2026-12-30 10:07:35，晚于 M6-41 源码），onedir 266 文件约 158.6 MB；PyInstaller 归档只读核对确认包内 `app.services.crawler`/`target_login` 含 `180027` 与“平台检测到自动化读取”，`app.services.jobs` 含“已暂停该条件关联的定时任务”；复制到 `%TEMP%\cmm_d2_clean_check` 后 `--version` 退出码 0、`--self-check` 退出码 0（`frozen=true`、前端资源/Playwright 驱动/Chrome 启动均正常）；隔离数据目录 `CMM_MOCK_CRAWL=1` 启动后 `/api/health` 返回 `ok=true`、`mock_crawl=true`、`frontend_built=true`，随后进程停止、8765 无监听；`dist\ChanmamaLiveManager\` 无 `data/`、`app.db`、`.env`、会话、日志或媒体；README 引用路径均存在且无敏感词；临时目录已清理。
 - 沿用全量后端 pytest 93 passed（2026-12-30，含 M6-38/M6-41 回归）。
 - 结论：**D2 通过并勾选**；当前范围内 D1、M6-38、M6-41、D2 全部完成；未访问目标站、未改正式 `data/`。
+
+### 2026-12-30 · M6-42 真实抓取本地保护闸门
+- 分支：`feature/m6-42-real-crawl-gate`（从 `main` `ad53e73` 创建；按规范 `--no-ff` 合并并删除）。
+- 用户确认默认方案（可以比现在强就行，开工）：全局风控冷却 120 分钟、两次真实抓取最小间隔 60 分钟、每日真实抓取上限 2 次（本地自然日）。
+- 改动：新增 `backend/app/services/crawl_gate.py`；`config.py` 增加 `CMM_RISK_COOLDOWN_MINUTES`/`CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES`/`CMM_REAL_CRAWL_DAILY_LIMIT`；`api_manage.py` 立即抓取/重试/定时立即执行在创建任务前闸门校验（429 + 中文 message/code）；`scheduler.py` 冷却/限流期暂缓到期任务（推迟 next_run_at，不自动入队）；`jobs.py` 执行前兜底（写 error_code 与中文原因、不启动浏览器）；`/api/settings` 返回 crawl_gate 供设置页显示；设置页增加真实抓取保护状态；Mock 模式不受限。
+- 测试：新增 `backend/tests/test_crawl_gate.py`（7 项）与 `backend/tests/test_crawl_gate_api.py`（3 项）；`conftest.py` 测试会话默认将三项限制设为 0 以隔离既有队列/调度用例；全量 `.venv\Scripts\python.exe -m pytest backend\tests -q` → **104 passed, 1 warning**（退出码 0）；`npm.cmd run build` 退出码 0。
+- 边界：未访问目标站、未改正式 `data/`；历史交付 exe 尚未重新打包以包含 M6-42。

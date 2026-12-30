@@ -19,6 +19,11 @@ TEST_DATA_DIR = Path(tempfile.mkdtemp(prefix="cmm_pytest_"))
 os.environ["CMM_DATA_DIR"] = str(TEST_DATA_DIR)
 os.environ["CMM_NO_BROWSER"] = "1"
 os.environ["CMM_DISABLE_SCHEDULER"] = "1"
+# 测试会话默认关闭真实抓取闸门的限速，避免影响队列/定时等核心用例；
+# 闸门本身的拦截行为由 test_crawl_gate.py 用参数化设置单独验证。
+os.environ["CMM_RISK_COOLDOWN_MINUTES"] = "0"
+os.environ["CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES"] = "0"
+os.environ["CMM_REAL_CRAWL_DAILY_LIMIT"] = "0"
 os.environ["CMM_TARGET_PHONE"] = ""
 os.environ["CMM_TARGET_PASSWORD"] = ""
 

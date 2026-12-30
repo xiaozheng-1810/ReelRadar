@@ -149,6 +149,8 @@ def get_settings(user: User = Depends(get_current_user), db: Session = Depends(g
             "risk_policy": ["当前为本地 Mock 演示模式，不访问真实目标站", "单任务串行，所有筛选与切换动作按随机间隔执行"],
         }
     runtime = vars(get_runtime_options(db))
+    from .services.crawl_gate import evaluate_crawl_gate
+    gate = evaluate_crawl_gate(db)
     return {
         "runtime": runtime,
         "data_dir": str(settings.data_dir),
@@ -156,12 +158,14 @@ def get_settings(user: User = Depends(get_current_user), db: Session = Depends(g
         "target_url": settings.target_url,
         "chrome_path": settings.chrome_path or "",
         "scheduler_min_interval_minutes": settings.scheduler_min_interval_minutes,
+        "crawl_gate": gate,
         "credentials_configured": credentials_configured(),
         "target_session": get_target_session_status(db),
         "risk_policy": [
             "单任务串行，所有筛选与切换动作按随机间隔执行",
             "卡片切换默认随机等待 5–12 秒，可在本页调整但最低 5 秒",
-            "检测到 403/429、验证码、访问频繁或登录失效时立即停止，不自动重试",
+            "检测到 403/429、验证码、访问频繁、180027/自动化读取提示或登录失效时立即停止，不自动重试",
+            "风控停止后关联定时任务自动暂停；全局风控冷却期间任何真实抓取入口都会被拒绝，需人工确认后再发起",
             "不破解加密接口与签名，只复用已登录浏览器中的真实页面交互",
         ],
     }
