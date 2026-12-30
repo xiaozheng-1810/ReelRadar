@@ -1,11 +1,11 @@
 # 项目交接与当前状态（上下文压缩用）
 
-> 快照时间：2026-12-30（M6-42 真实抓取本地保护闸门已完成；D1、M6-38、M6-41、D2 均已完成；M6-11 暂缓、不阻塞交付；平台拉取已停止）
+> 快照时间：2026-12-30（M6-42 真实抓取本地保护闸门已完成；D1、M6-38、M6-41、M6-42、D2 均已完成；当前范围内无剩余开发项；M6-11 暂缓、不阻塞交付；平台拉取已停止）
 > 项目根目录：`D:\Desktop\电商素材拉取项目`
-> 当前分支：`feature/m6-42-real-crawl-gate`（按 `docs/GIT_WORKFLOW.md` `--no-ff` 合并、推送并删除；当前 HEAD 以 `git log -1` 为准）。
+> 当前分支：`main`（最终状态已合并并推送 `origin/main`；以 `git log -1` 为准）。
 > 当前功能基线：`0ed7379 feat: complete M6-34 dev startup scripts`
 > Git 规范：见 `docs/GIT_WORKFLOW.md`（2026-12-28 用户确认）。所有改动走分支（`feature/`、`fix/`、`docs/`、`test/`、`refactor/`、`chore/` + 任务号 + 英文短描述），提交用中文主题 + 中文正文，验证通过后 `--no-ff` 合并到 `main` 并删除分支。
-> 当前本机运行状态：**已按用户要求停止平台视频拉取**；后端 8765 已停止（用户 10:46 要求，原后台任务终止；当前无监听、无项目后端进程），前端 5173 未运行；无活动任务/定时任务/自动化浏览器进程。`frontend/dist/index.html` 存在；D1 已产出 `dist/ChanmamaLiveManager/ChanmamaLiveManager.exe`（onedir 223 文件、约 149 MB）与 `desktop.spec`、`scripts/build_desktop.ps1`；`outputs/` 不存在。**未获用户明确授权不重启后端、不访问目标站。**
+> 当前本机运行状态：**已按用户要求停止平台视频拉取**；后端 8765 已停止，无监听、无项目后端进程，前端 5173 未运行；无活动任务/定时任务/自动化浏览器进程。`frontend/dist/index.html` 存在；交付 exe `dist\ChanmamaLiveManager\ChanmamaLiveManager.exe` 已于 2026-12-30 11:58 重新构建（12,336,186 字节、266 文件，含 M6-38/M6-41/M6-42）；`desktop.spec`、`scripts/build_desktop.ps1` 存在；`outputs/` 不存在。**未获用户明确授权不重启后端、不访问目标站。**
 > 正式 `data/` 现有条件 1 条「M6-08 食品饮料真实抓取验收」，任务 #1/#2/#4 success、#3 failed（登录过期）、#5/#6 failed（`PAGE_STRUCTURE_CHANGED`，B11 删除保护两次尝试）；快照 #1/#2/#3（最新 #3 ranked=10、dropped=10、suppressed_deleted_count=0）；Video 20 条（20 个不同 platform_video_id、无重复、无 `unknown_` 回退 ID），其中 **19 条活动、1 条已软删除：作品 #11（`deleted_at=2026-12-28T01:57:16.403864Z`、原因“M6-11 删除保护验收”）在回收站**；VideoFile 44 行、当前 video 20 + cover 20 均 downloaded（40 条当前）；RankingItem 32、MetricHistory 22；`data/media/` 39 个磁盘文件 **583,837,819 字节**；`data/` 整目录 42 文件 584,198,712 字节（SQLite 已关闭，仅 `app.db` 335,872 字节，无 `-wal/-shm` 残留）；`_incoming` 为空；`data/target_session/state.json` 25,021 字节、mtime 2026-12-28 10:08:25，应用状态最后为 `logged_in`（不代表平台当前允许查询）。`runtime_options`：top_n=10、delay 5–12s、download_video=true、download_cover=true。上述均为本地被 Git 忽略数据（不得提交/不得删除）。
 > **当前状态：核心功能（M0～M5、M6-01～M6-10、M6-32～M6-36）完成；平台视频拉取已按用户要求停止，后端未运行。执行范围见 `TASK_CHECKLIST.md` §6.6：**D1 打包 onedir 已通过**；**M6-38 风控识别优化已完成本地验证（`code=180027`/自动化读取提示 → `RISK_CONTROL`、`risk_detected=True`、不自动重试）；M6-41 风控后自动暂停同条件已启用的定时任务（`enabled=False`、`next_run_at=None`），需人工确认后手动启用；D2 打包交付收尾已完成**；**M6-42 真实抓取本地保护闸门已完成**（全局风控冷却默认 120 分钟、两次真实抓取最小间隔默认 60 分钟、每日上限默认 2 次；被拒返回中文提示且不发请求；Mock 不受限）；**M6-11 真实站删除保护暂缓、不阻塞交付**。完整状态见 [docs/CURRENT_STATUS.md](CURRENT_STATUS.md)。**
 
