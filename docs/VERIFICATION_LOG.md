@@ -317,3 +317,10 @@
 - 改动：新增 `backend/app/services/crawl_gate.py`；`config.py` 增加 `CMM_RISK_COOLDOWN_MINUTES`/`CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES`/`CMM_REAL_CRAWL_DAILY_LIMIT`；`api_manage.py` 立即抓取/重试/定时立即执行在创建任务前闸门校验（429 + 中文 message/code）；`scheduler.py` 冷却/限流期暂缓到期任务（推迟 next_run_at，不自动入队）；`jobs.py` 执行前兜底（写 error_code 与中文原因、不启动浏览器）；`/api/settings` 返回 crawl_gate 供设置页显示；设置页增加真实抓取保护状态；Mock 模式不受限。
 - 测试：新增 `backend/tests/test_crawl_gate.py`（7 项）与 `backend/tests/test_crawl_gate_api.py`（3 项）；`conftest.py` 测试会话默认将三项限制设为 0 以隔离既有队列/调度用例；全量 `.venv\Scripts\python.exe -m pytest backend\tests -q` → **104 passed, 1 warning**（退出码 0）；`npm.cmd run build` 退出码 0。
 - 边界：未访问目标站、未改正式 `data/`；历史交付 exe 尚未重新打包以包含 M6-42。
+
+### 2026-12-30 · M6-42 重新打包与交付确认
+- 在 `main`（`ac1c1b7`）上执行 `scripts\build_desktop.ps1 -SkipFrontend` → 退出码 0，生成新 exe `dist\ChanmamaLiveManager\ChanmamaLiveManager.exe`（12,336,186 字节，2026-12-30 11:58:18，266 文件）。
+- PyInstaller 归档只读核对：`app.config` 含 `CMM_RISK_COOLDOWN_MINUTES`/`CMM_REAL_CRAWL_MIN_INTERVAL_MINUTES`/`CMM_REAL_CRAWL_DAILY_LIMIT`；`app.services.crawl_gate` 含 `RISK_COOLDOWN`/`MIN_INTERVAL`/`DAILY_LIMIT`/`CRAWL_GATE_BLOCKED`。
+- 干净目录 `%TEMP%\cmm_m642_clean_check`：`--version` 退出码 0；`--self-check` 退出码 0（`frozen=true`、前端资源/Playwright 驱动/Chrome 启动正常）；隔离数据目录 Mock 启动后 `/api/health` 返回 `ok=true`/`mock_crawl=true`/`frontend_built=true`，随后进程停止、8765 无监听。
+- `dist\ChanmamaLiveManager\` 无 `data/`、`app.db`、`.env`、会话、日志或媒体；临时文件与 `%TEMP%\cmm_m642_*` 已清理。
+- 结论：交付 exe 已包含 M6-38/M6-41/M6-42；未访问目标站、未改正式 `data/`。
