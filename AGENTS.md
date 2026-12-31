@@ -19,7 +19,7 @@
    - 测试/构建/真实受控验收/发布：`skills/cmm-test-release/SKILL.md`
 4. 按 `docs/GIT_WORKFLOW.md` 执行分支与提交规范：所有改动都走任务分支，分支名带任务号和英文短描述，提交使用中文主题 + 中文正文，验证通过后用 `--no-ff` 合并回 `main` 并删除分支。
 5. 当前执行范围以 `TASK_CHECKLIST.md` §6.6 为准（2026-12-30）：D1 打包 onedir、M6-38 风控识别优化、M6-41 风控后暂停关联定时任务、D2 打包交付收尾**全部已完成**；当前交付物为重新打包的 `dist\ChanmamaLiveManager\` 与根目录 `README.md`；M6-11 真实站删除保护保持暂缓、不阻塞交付。不访问目标站、不恢复平台拉取、不重启正式后端。
-6. 当前工作状态与未完成工作见 `docs/CURRENT_STATUS.md`；恢复上下文先读该文件。
+6. 交接先读 `docs/HANDOVER.md`（交接总览，包含阅读顺序、交接验收与任务入口）；带日期的状态快照见 `docs/CURRENT_STATUS.md`，未完成项与改造待办见 `docs/KNOWN_ISSUES.md`，任务状态仍以 `TASK_CHECKLIST.md` §6.6 为准。
 
 如果需求不在任务清单中，先在 `TASK_CHECKLIST.md` 增加任务编号和验收条件，再开始实现。
 

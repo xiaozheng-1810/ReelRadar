@@ -23,7 +23,7 @@
 ## 数据目录与备份
 
 - 打包版：`%LOCALAPPDATA%\ChanmamaLiveManager\`；开发版：项目 `data\`（可用 `CMM_DATA_DIR` 覆盖）。
-- **备份**：先关闭应用（或确认无任务运行），完整复制 `app.db` 与 `media\` 到备份位置；恢复时停止应用后用备份整体替换这两个位置，避免只恢复数据库丢失媒体或反向丢失记录。
+- **备份**：先关闭应用（或确认无任务运行），**整体复制整个数据目录**（包括 `app.db`、可能存在的 `app.db-wal`/`app.db-shm`、`media\`、`target_session\` 等）到备份位置；不要只复制 `app.db`（WAL 模式下可能丢失最新数据），也不要手工删除 WAL/SHM 文件。恢复时停止应用后用备份整体替换整个数据目录。备份可能含目标站登录会话等敏感信息，不得放入 Git 或公开位置；完整步骤与发布/回滚流程见 [部署发布与回滚手册](docs/DEPLOYMENT_ROLLBACK.md)。
 - `data\`、`.env`、会话文件、日志、`dist\` 均被 Git 忽略，不要提交，也不要放进交付目录。
 
 ## 环境变量（模板见 `.env.example`）
@@ -67,3 +67,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build_desktop.ps1 -SkipFrontend
 - 任务显示 `RISK_CONTROL`：这是平台风控主动停止，不要连续重试；按要求等待并人工确认账号状态后再手动发起。
 - 任务显示 `PAGE_STRUCTURE_CHANGED`：目标页可能改版，先刷新结构感知并检查页面；`UNSUPPORTED_FILTER` 表示条件含待适配筛选项。
 - 更多开发细节见 `docs/DEVELOPMENT_SETUP.md`，任务与证据见 `TASK_CHECKLIST.md` 和 `docs/VERIFICATION_LOG.md`。
+
+## 交接与运维文档
+
+- [交接总览与任务清单](docs/HANDOVER.md)（先读）
+- [部署发布与回滚手册](docs/DEPLOYMENT_ROLLBACK.md) ｜ [运维手册](docs/OPERATIONS.md) ｜ [后台与业务使用手册](docs/USER_MANUAL.md)
+- [技术架构与代码导读](docs/ARCHITECTURE.md) ｜ [已知问题与改造待办](docs/KNOWN_ISSUES.md)
